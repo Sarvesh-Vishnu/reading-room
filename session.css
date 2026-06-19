@@ -1,0 +1,98 @@
+/* session.css — typing session chrome: bar, stage, fun HUD, race track, vocab rail. */
+
+.session { padding: 22px 0 0; }
+
+.sess-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 22px; gap: 16px; flex-wrap: wrap;
+}
+.sess-meta { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.sess-mode { font-family: var(--font-mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+.sess-dot { color: var(--ink-faint); }
+.sess-pasg { font-family: var(--font-read); font-size: 18px; font-weight: 600; color: var(--ink); }
+.sess-src { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); margin-left: 4px; }
+.sess-actions { display: flex; gap: 6px; }
+.btn.sm { padding: 8px 13px; font-size: 10px; }
+
+.sess-stage {
+  position: relative; padding: 48px 52px 44px;
+  background: var(--panel); border: 1px solid var(--line);
+  transition: box-shadow .4s, border-color .4s;
+}
+.sess-stage.is-hot { border-color: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent-soft), 0 20px 60px -28px var(--accent); }
+.sess-stage.is-locked .ts-text { opacity: .4; }
+
+.sess-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 20px;
+}
+.kbd-hint { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); letter-spacing: .04em; }
+kbd {
+  font-family: var(--font-mono); font-size: 10px;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 5px; padding: 2px 6px; color: var(--ink-soft);
+}
+
+/* ── FUN MODE ───────────────────────────────────────── */
+.fun-hud {
+  display: flex; align-items: center; gap: 18px; margin-bottom: 18px;
+  min-height: 44px;
+}
+.combo {
+  display: flex; align-items: baseline; gap: 4px;
+  font-family: var(--font-mono); color: var(--ink-faint);
+  transition: color .2s, transform .2s;
+}
+.combo.on { color: var(--accent); }
+.combo-x { font-size: 18px; opacity: .7; }
+.combo-n { font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.combo.on .combo-n { animation: combo-bump .2s ease; }
+@keyframes combo-bump { 0%{transform:scale(1)} 40%{transform:scale(1.25)} 100%{transform:scale(1)} }
+.combo-lbl { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
+.combo-pop {
+  font-family: var(--font-read); font-size: 18px; font-style: italic; color: var(--accent);
+  animation: pop-fly .9s ease both;
+}
+@keyframes pop-fly { 0%{opacity:0;transform:translateY(8px) scale(.9)} 20%{opacity:1;transform:none} 100%{opacity:0;transform:translateY(-14px)} }
+.fun-flames { font-size: 20px; margin-left: auto; letter-spacing: 2px; }
+
+/* ── VOCAB RAIL ─────────────────────────────────────── */
+.vocab-rail {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 16px 24px; margin-bottom: 18px;
+  background: var(--panel-2); border: 1px solid var(--line);
+}
+.vr-now { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+.vr-word { font-family: var(--font-read); font-size: 22px; font-weight: 600; color: var(--civic); font-style: italic; }
+.vr-mean { font-family: var(--font-read); font-size: 15px; color: var(--ink-soft); }
+.vr-dots { display: flex; gap: 6px; flex-shrink: 0; }
+.vr-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: all .2s; }
+.vr-dot.done { background: var(--civic); }
+.vr-dot.here { background: var(--civic); box-shadow: 0 0 0 3px color-mix(in oklch, var(--civic) 22%, transparent); transform: scale(1.15); }
+
+/* ── RACE ───────────────────────────────────────────── */
+.track { padding: 22px 26px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 14px; }
+.lane-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.lane-name { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; color: var(--ink-soft); white-space: nowrap; }
+.lane-me .lane-name { color: var(--accent); font-weight: 600; }
+.lane-pct { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.lane-rail { height: 6px; background: var(--line); border-radius: 6px; position: relative; }
+.lane-fill {
+  height: 100%; border-radius: 6px; position: relative;
+  transition: width .12s linear; min-width: 6px;
+}
+.lane-token {
+  position: absolute; right: -6px; top: 50%; transform: translateY(-50%);
+  font-size: 13px; line-height: 1; color: var(--panel-2);
+}
+.lane-fill.me .lane-token { color: var(--accent); right: -8px; font-size: 15px; }
+
+.race-count {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  z-index: 5; pointer-events: none;
+}
+.race-count span {
+  font-family: var(--font-read); font-size: 120px; font-weight: 600; color: var(--accent);
+  animation: count-in .8s ease;
+}
+@keyframes count-in { 0%{opacity:0;transform:scale(.5)} 30%{opacity:1} 100%{opacity:.2;transform:scale(1.4)} }

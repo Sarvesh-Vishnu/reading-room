@@ -1,0 +1,183 @@
+/* styles.css — The Reading Room typing playground.
+   Warm paper + ink, serif reading text, monospace stats.
+   Light (paper) and dark (study) themes via [data-theme]. */
+
+:root {
+  --font-read: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-ui: "Newsreader", Georgia, serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, monospace;
+  --read-size: 30px;
+
+  /* Paper theme (default) */
+  --bg: #efe9dd;
+  --bg-2: #e7dfcf;
+  --panel: #f7f2e8;
+  --panel-2: #fbf8f0;
+  --ink: #2a2620;
+  --ink-soft: #6b6354;
+  --ink-faint: #a89c85;
+  --line: #ddd2bd;
+  --line-soft: #e6ddcb;
+  --accent: #0c7a52;
+  --accent-soft: color-mix(in oklch, var(--accent) 70%, #fbf8f0);
+  --civic: #b0573a;
+  --gold: #b08243;
+  --correct: #2a2620;
+  --pending: #b9ad97;
+  --error: #c0392b;
+  --error-bg: #f0d3c4;
+  --caret: var(--accent);
+  --shadow: 0 1px 2px rgba(60,48,30,.06), 0 14px 40px -18px rgba(60,48,30,.30);
+  --shadow-soft: 0 1px 2px rgba(60,48,30,.05), 0 6px 20px -14px rgba(60,48,30,.25);
+  --grain: .035;
+}
+
+[data-theme="dark"] {
+  --bg: #18160f;
+  --bg-2: #131109;
+  --panel: #211e15;
+  --panel-2: #262218;
+  --ink: #efe7d5;
+  --ink-soft: #b0a68f;
+  --ink-faint: #6f6650;
+  --line: #34301f;
+  --line-soft: #2a2718;
+  --accent: #2fc488;
+  --accent-soft: color-mix(in oklch, var(--accent) 82%, #131109);
+  --civic: #d98a6a;
+  --gold: #cda35e;
+  --correct: #efe7d5;
+  --pending: #5d5640;
+  --error: #e8806b;
+  --error-bg: #4a2a22;
+  --caret: var(--accent);
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 18px 48px -20px rgba(0,0,0,.7);
+  --shadow-soft: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px -16px rgba(0,0,0,.6);
+  --grain: .05;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html.motion body { transition: background .5s ease, color .5s ease; }
+
+/* paper grain */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--grain);
+  mix-blend-mode: multiply;
+}
+[data-theme="dark"] body::before { mix-blend-mode: screen; }
+
+body::after {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+  background: radial-gradient(120% 90% at 50% -10%, transparent 55%, rgba(60,48,30,.10) 100%);
+}
+[data-theme="dark"] body::after {
+  background: radial-gradient(120% 90% at 50% -10%, transparent 45%, rgba(0,0,0,.55) 100%);
+}
+
+#root { position: relative; z-index: 1; min-height: 100%; }
+::selection { background: var(--accent-soft); color: var(--panel-2); }
+
+/* ── Shell ───────────────────────────────────────────── */
+.app { max-width: 1080px; margin: 0 auto; padding: 0 32px 96px; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 26px 0 22px;
+  position: sticky; top: 0; z-index: 30;
+  background: linear-gradient(to bottom, var(--bg) 62%, transparent);
+}
+.brand { display: flex; align-items: baseline; gap: 12px; cursor: pointer; }
+.brand-mark {
+  font-family: var(--font-read);
+  font-size: 25px; font-weight: 600; letter-spacing: -.01em;
+  color: var(--ink);
+}
+.brand-mark em { font-style: italic; color: var(--accent); }
+.brand-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--ink-faint); white-space: nowrap;
+}
+
+.nav { display: flex; align-items: center; gap: 4px; }
+.nav-link {
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-soft); white-space: nowrap;
+  background: none; border: 0; cursor: pointer;
+  padding: 9px 14px; border-radius: 8px;
+  transition: color .18s, background .18s;
+}
+.nav-link:hover { color: var(--ink); background: var(--panel); }
+.nav-link.active { color: var(--accent); background: var(--panel); }
+
+/* ── Generic ─────────────────────────────────────────── */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: .24em; text-transform: uppercase;
+  color: var(--accent);
+  display: flex; align-items: center; gap: 10px;
+}
+.eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--accent); opacity: .6; }
+
+.display {
+  font-family: var(--font-read);
+  font-weight: 500; letter-spacing: -.02em; line-height: 1.04;
+  font-size: clamp(40px, 7vw, 72px);
+  margin: 18px 0 0;
+}
+.display em { font-style: italic; color: var(--accent); }
+
+.lede {
+  font-family: var(--font-read);
+  font-size: 19px; line-height: 1.55; color: var(--ink-soft);
+  max-width: 56ch; margin: 18px 0 0;
+}
+
+.btn {
+  font-family: var(--font-mono);
+  font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase;
+  border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink); padding: 13px 22px; border-radius: 10px;
+  cursor: pointer; transition: all .18s ease;
+  box-shadow: var(--shadow-soft);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { transform: translateY(-1px); border-color: var(--accent-soft); }
+.btn-primary {
+  background: var(--accent); color: #fbf3ec; border-color: var(--accent);
+}
+[data-theme="dark"] .btn-primary { color: #1a1109; }
+.btn-primary:hover { background: var(--accent-soft); }
+.btn-ghost { background: transparent; box-shadow: none; border-color: transparent; }
+.btn-ghost:hover { background: var(--panel); }
+
+/* ── Cards ───────────────────────────────────────────── */
+.card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 16px; box-shadow: var(--shadow-soft);
+}
+
+@keyframes rise { from { transform: translateY(16px); } to { transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise .5s cubic-bezier(.2,.7,.2,1) backwards; }
+  .fade { animation: fade .6s ease backwards; }
+}
