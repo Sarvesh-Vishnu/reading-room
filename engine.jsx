@@ -15,6 +15,7 @@ function computeAccuracy(correct, total) {
 function TypingSurface({
   text, onProgress, onComplete, onStart, onRestart,
   timeLimit = 0, paused = false, sound = true, resetKey = 0,
+  personalBestWpm = 0,
 }) {
   const [typed, setTyped] = useState("");
   const [startedAt, setStartedAt] = useState(null);
@@ -24,6 +25,7 @@ function TypingSurface({
 
   const inputRef = useRef(null);
   const caretRef = useRef(null);
+  const ghostRef = useRef(null);
   const containerRef = useRef(null);
   const charRefs = useRef([]);
   const audioRef = useRef(null);
@@ -184,6 +186,24 @@ function TypingSurface({
     }
   }, [typed, text, resetKey]);
 
+  // Ghost caret — drifts at personal best WPM, creating a visible target to chase or beat.
+  // Runs on every clock tick (now) so movement is smooth at 60fps.
+  useEffect(() => {
+    const ghost = ghostRef.current, wrap = containerRef.current;
+    if (!ghost || !wrap) return;
+    if (!personalBestWpm || !startedAt) { ghost.style.opacity = "0"; return; }
+    const elapsedSec = (now - startedAt) / 1000;
+    const ghostIdx = Math.max(0, Math.min(
+      Math.floor(personalBestWpm * 5 / 60 * elapsedSec),
+      text.length - 1
+    ));
+    const el = charRefs.current[ghostIdx];
+    if (!el) return;
+    ghost.style.transform = `translate(${el.offsetLeft}px, ${el.offsetTop}px)`;
+    ghost.style.height = el.offsetHeight + "px";
+    ghost.style.opacity = "1";
+  }, [now, startedAt, personalBestWpm, text, resetKey]);
+
   charRefs.current = [];
   const chars = text.split("").map((ch, i) => {
     let cls = "tc-pending";
@@ -215,6 +235,7 @@ function TypingSurface({
 
       <div ref={containerRef} className={"ts-text" + (shake ? " ts-shake" : "")}
            onClick={() => inputRef.current && inputRef.current.focus()}>
+        {personalBestWpm > 0 && <div ref={ghostRef} className="ts-ghost-caret"></div>}
         <div ref={caretRef} className={"ts-caret" + (paused || done ? " is-idle" : "")}></div>
         {chars}
       </div>

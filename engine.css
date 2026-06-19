@@ -46,6 +46,28 @@
 .tc-error { color: var(--error); background: var(--error-bg); border-radius: 2px; }
 [data-theme="dark"] .tc-error { background: var(--error-bg); }
 
+/* Ghost caret — personal best marker */
+.ts-ghost-caret {
+  position: absolute; top: 0; left: 0;
+  width: 2px; border-radius: 2px;
+  background: #7a9cc8;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .12s linear, opacity .3s;
+  will-change: transform;
+}
+.ts-ghost-caret::before {
+  content: 'pb';
+  position: absolute;
+  bottom: calc(100% + 2px); left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 8px; letter-spacing: .04em;
+  color: #7a9cc8;
+  white-space: nowrap;
+  opacity: .75;
+}
+
 /* Caret */
 .ts-caret {
   position: absolute; top: 0; left: 0;

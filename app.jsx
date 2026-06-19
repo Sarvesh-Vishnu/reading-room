@@ -176,6 +176,7 @@ function App() {
           passage={passage}
           mode={mode}
           settings={{ testLength: t.testLength, sound: t.sound }}
+          personalBestWpm={statStore.bestWpm}
           onComplete={onComplete}
           onExit={() => setRoute("home")}
           onPickNew={() => setRoute("library")}

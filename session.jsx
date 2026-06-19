@@ -1,7 +1,7 @@
 // session.jsx — wraps TypingSurface with mode-specific chrome.
 const { useState: useS3, useEffect: useE3, useRef: useR3, useCallback: useC3 } = React;
 
-function Session({ passage, mode, settings, onComplete, onExit, onPickNew }) {
+function Session({ passage, mode, settings, onComplete, onExit, onPickNew, personalBestWpm = 0 }) {
   const [resetKey, setResetKey] = useS3(0);
   const [progress, setProgress] = useS3(0);
   const [started, setStarted] = useS3(false);
@@ -84,6 +84,7 @@ function Session({ passage, mode, settings, onComplete, onExit, onPickNew }) {
           sound={settings.sound}
           showLiveWpm={mode === "practice" ? settings.showLiveWpm : true}
           resetKey={resetKey}
+          personalBestWpm={mode === "race" ? 0 : personalBestWpm}
           onStart={() => setStarted(true)}
           onProgress={handleProgress}
           onComplete={handleComplete}
