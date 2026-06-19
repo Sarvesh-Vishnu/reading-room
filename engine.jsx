@@ -156,12 +156,11 @@ function TypingSurface({
     }
     typedRef.current = clipped;
     setTyped(clipped);
-    onProgress && onProgress({
-      typed: clipped,
-      correctChars: clipped.filter((_, i) => clipped[i] === text[i]).length,
-      errors: errorsRef.current,
-      progress: clipped.length / text.length,
-    });
+    if (onProgress) {
+      let cc = 0;
+      for (let i = 0; i < clipped.length; i++) { if (clipped[i] === text[i]) cc++; }
+      onProgress({ typed: clipped, correctChars: cc, errors: errorsRef.current, progress: clipped.length / text.length });
+    }
     if (clipped.length === text.length) setTimeout(finish, 30);
   };
 
