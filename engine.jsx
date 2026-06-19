@@ -191,7 +191,7 @@ function TypingSurface({
     return (
       <span key={i} ref={el => (charRefs.current[i] = el)}
             className={"tc " + cls + (i === typed.length ? " tc-current" : "")}>
-        {ch === " " ? " " : ch}
+        {ch === " " ? " " : ch}
       </span>
     );
   });
