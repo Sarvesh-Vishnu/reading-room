@@ -164,19 +164,24 @@ function TypingSurface({
     if (clipped.length === text.length) setTimeout(finish, 30);
   };
 
-  // Caret positioning
+  // Caret positioning — offsetTop/offsetLeft are in content coordinates relative to .ts-text.
+  // The caret (position:absolute) scrolls with the container, so visual_Y = offsetTop − scrollTop.
+  // Setting transform to offsetTop keeps caret aligned with the character regardless of when
+  // scrollTop is updated, because both shift together.
   useEffect(() => {
     const idx = typed.length;
     const el = charRefs.current[idx] || charRefs.current[idx - 1];
     const caret = caretRef.current, wrap = containerRef.current;
     if (!el || !caret || !wrap) return;
-    const wb = wrap.getBoundingClientRect(), box = el.getBoundingClientRect();
     const atEnd = idx >= text.length;
-    caret.style.transform = `translate(${(atEnd ? box.right : box.left) - wb.left}px, ${box.top - wb.top}px)`;
-    caret.style.height = box.height + "px";
-    const rel = box.top - wb.top;
-    if (rel > wrap.clientHeight - box.height * 2) wrap.scrollTop += box.height;
-    else if (rel < box.height && wrap.scrollTop > 0) wrap.scrollTop = Math.max(0, wrap.scrollTop - box.height);
+    caret.style.transform = `translate(${atEnd ? el.offsetLeft + el.offsetWidth : el.offsetLeft}px, ${el.offsetTop}px)`;
+    caret.style.height = el.offsetHeight + "px";
+    const lineBot = el.offsetTop + el.offsetHeight;
+    if (lineBot > wrap.scrollTop + wrap.clientHeight - el.offsetHeight) {
+      wrap.scrollTop += el.offsetHeight;
+    } else if (el.offsetTop < wrap.scrollTop) {
+      wrap.scrollTop = Math.max(0, el.offsetTop - el.offsetHeight);
+    }
   }, [typed, text, resetKey]);
 
   charRefs.current = [];

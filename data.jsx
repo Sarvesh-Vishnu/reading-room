@@ -95,6 +95,119 @@ const LIBRARY = [
         source: "Article 51A",
         note: "What the Constitution asks of you in return.",
         text: "It shall be the duty of every citizen of India to abide by the Constitution and respect its ideals and institutions; to cherish and follow the noble ideals which inspired our national struggle for freedom; to value and preserve the rich heritage of our composite culture; and to develop the scientific temper, humanism and the spirit of inquiry and reform."
+      },
+      {
+        id: "art32",
+        title: "Right to Constitutional Remedies",
+        source: "Article 32",
+        note: "Dr. Ambedkar called this the heart and soul of the Constitution.",
+        text: "The right to move the Supreme Court by appropriate proceedings for the enforcement of rights conferred by this Part is guaranteed. The Supreme Court shall have power to issue directions, orders, or writs including writs in the nature of habeas corpus, mandamus, prohibition, quo warranto, and certiorari, whichever may be appropriate, for the enforcement of any of the rights conferred by this Part."
+      }
+    ]
+  },
+
+  // ── Laws & Amendments ─────────────────────────────────────────────────────
+  {
+    id: "laws",
+    collection: "Laws of India",
+    blurb: "Acts of Parliament that changed everyday life — from the right to know, to the right to learn, to the right to a home.",
+    accent: "civic",
+    passages: [
+      {
+        id: "rti-2005",
+        title: "Right to Information Act, 2005",
+        source: "Act No. 22 of 2005",
+        note: "The law that made bureaucracy answerable to the citizen.",
+        text: "The Right to Information Act, 2005 entitles every citizen to request information from any public authority, which must respond within thirty days. Central and State Information Commissions adjudicate appeals and impose penalties for non-disclosure. Public authorities must proactively publish key documents online. Transparency was thus converted from a favour extended by officials into a right enforceable in law."
+      },
+      {
+        id: "rte-2009",
+        title: "Right to Education Act, 2009",
+        source: "Act No. 35 of 2009",
+        note: "The law that made the schoolhouse a matter of right, not charity.",
+        text: "The Right of Children to Free and Compulsory Education Act, 2009 recognised schooling as a fundamental right for every child aged six to fourteen. Private unaided schools must reserve twenty-five percent of seats for children from disadvantaged backgrounds, with the government reimbursing the fee. No child may be failed, expelled, or required to pass a board examination until the completion of Class Eight."
+      },
+      {
+        id: "rera-2016",
+        title: "Real Estate Regulation Act, 2016",
+        source: "Act No. 16 of 2016",
+        note: "The first law to put home buyers on equal footing with developers.",
+        text: "The Real Estate Regulation and Development Act, 2016 created state authorities to register projects, adjudicate disputes, and penalise delays. Builders must deposit seventy percent of project funds in escrow and disclose all approvals before selling. Failure to deliver on schedule triggers mandatory interest payments to buyers. After decades without accountability, home buyers gained enforceable legal protections."
+      },
+      {
+        id: "gst-2017",
+        title: "Goods and Services Tax, 2017",
+        source: "101st Constitutional Amendment, 2016",
+        note: "One nation, one tax — the most ambitious fiscal reform since 1947.",
+        text: "The Goods and Services Tax, introduced on the first of July 2017, replaced more than a dozen central and state levies with one nationwide tax collected by the Centre and states simultaneously. The reform required a constitutional amendment and years of negotiation between competing fiscal interests. It created the GST Council, a permanent forum for cooperative fiscal federalism — the first of its kind in independent India."
+      }
+    ]
+  },
+
+  // ── Landmark Judgments ────────────────────────────────────────────────────
+  {
+    id: "judgments",
+    collection: "Landmark Judgments",
+    blurb: "Cases that changed India — where the Supreme Court drew lines that no Parliament could cross.",
+    accent: "civic",
+    passages: [
+      {
+        id: "kesavananda",
+        title: "Basic Structure Doctrine",
+        source: "Kesavananda Bharati v. State of Kerala, 1973",
+        note: "Seven judges, six dissenting — the ruling that saved the Constitution from itself.",
+        text: "In Kesavananda Bharati v. State of Kerala, a bench of thirteen judges held that Parliament may amend the Constitution but cannot alter its basic structure. Decided in 1973 by seven votes to six, the ruling has protected judicial independence, free elections, and fundamental rights from legislative erosion ever since. It remains the most consequential constitutional judgment in Indian legal history."
+      },
+      {
+        id: "maneka-gandhi",
+        title: "Article 21 — Expanded",
+        source: "Maneka Gandhi v. Union of India, 1978",
+        note: "The judgment that made personal liberty a living guarantee, not a legal formality.",
+        text: "In Maneka Gandhi v. Union of India, the Supreme Court held that any law restricting life or liberty under Article 21 must be fair, just, and reasonable. The 1978 judgment transformed Article 21 from a narrow protection against detention into a broad guarantee of dignity, privacy, and due process. It is today the most expansive and most frequently litigated provision of the Constitution."
+      },
+      {
+        id: "vishaka",
+        title: "Workplace Safety as a Right",
+        source: "Vishaka v. State of Rajasthan, 1997",
+        note: "The Court filled a legislative vacuum and created law where Parliament had left silence.",
+        text: "In Vishaka v. State of Rajasthan, the Supreme Court filled a legislative vacuum by laying down binding guidelines to prevent sexual harassment at the workplace. Employers were directed to form complaints committees and ensure safe working conditions. The 1997 judgment remained the primary framework for sixteen years, until Parliament enacted the Prevention of Workplace Sexual Harassment Act, 2013."
+      }
+    ]
+  },
+
+  // ── India Today ───────────────────────────────────────────────────────────
+  {
+    id: "india-today",
+    collection: "India Today",
+    blurb: "Chandrayaan, UPI, the G20 — the stories of a country building itself in real time.",
+    passages: [
+      {
+        id: "chandrayaan-3",
+        title: "Chandrayaan-3: The South Pole",
+        source: "ISRO, 23 August 2023",
+        note: "The moment India reached where no spacecraft had gone before.",
+        text: "On the twenty-third of August 2023, India's Chandrayaan-3 successfully landed the Vikram lander near the lunar south pole — a region no nation had reached before. The Pragyan rover confirmed the presence of sulphur, aluminium, calcium, iron, and oxygen in the lunar soil. India became the fourth country to land on the moon, and the first in history to reach the south polar region."
+      },
+      {
+        id: "nep-2020",
+        title: "National Education Policy, 2020",
+        source: "Ministry of Education, Government of India",
+        note: "The first reimagining of Indian education in thirty-four years.",
+        text: "The National Education Policy, 2020 restructured Indian schooling into a five-three-three-four system, integrated early childhood care as a formal stage, and recommended mother-tongue instruction in the foundational years. Vocational education was brought in from Class Six. The policy set a target of fifty percent gross enrolment in higher education by 2035, replacing a framework last revised in 1986."
+      },
+      {
+        id: "upi-global",
+        title: "UPI Goes Global",
+        source: "National Payments Corporation of India",
+        note: "A government-built protocol that became the world's largest payments network.",
+        text: "India's Unified Payments Interface processed over thirteen billion transactions in a single month in 2024, accounting for nearly half of all real-time digital payments globally. Built on an open protocol, UPI enables instant bank-to-bank transfers using only a phone number or QR code. The system has expanded to Singapore, France, the UAE, and over a dozen other countries, exporting India's payments infrastructure worldwide."
+      },
+      {
+        id: "g20-2023",
+        title: "India's G20 Presidency",
+        source: "New Delhi Leaders Summit, September 2023",
+        note: "Where India brought the Global South to the table — and made it permanent.",
+        text: "India held the G20 presidency from December 2022 to November 2023 under the theme Vasudhaiva Kutumbakam — One Earth, One Family, One Future. The New Delhi Summit in September 2023 produced a consensus declaration that endorsed the African Union as a permanent G20 member, making it the first multilateral forum to include the entire African continent as a single collective voice."
       }
     ]
   },
