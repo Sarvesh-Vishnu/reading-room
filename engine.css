@@ -36,6 +36,8 @@
   cursor: text;
   user-select: none;
   word-spacing: .04em;
+  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .tc { position: relative; transition: color .08s ease; }

@@ -143,7 +143,7 @@ function App() {
     <div className="app">
       <div className="topbar">
         <div className="brand" onClick={() => setRoute("home")}>
-          <span className="brand-mark">The Reading <em>Room</em></span>
+          <span className="brand-mark">The Typing <em>Room</em></span>
           <span className="brand-sub">type · read · learn</span>
         </div>
         <nav className="nav">
