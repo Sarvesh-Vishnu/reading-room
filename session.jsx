@@ -23,7 +23,7 @@ function Session({ passage, mode, settings, onComplete, onExit, onPickNew, perso
       const len = p.typed.length;
       if (len > lastLenRef.current) {
         const idx = len - 1;
-        const correct = p.typed[idx] === text[idx];
+        const correct = charsMatch(text[idx], p.typed[idx]);
         if (correct) {
           setCombo((c) => { const n = c + 1; setMaxCombo((m) => Math.max(m, n)); if (n > 0 && n % 10 === 0) firePop(n); return n; });
         } else { setCombo(0); }

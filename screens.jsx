@@ -29,9 +29,9 @@ function HeroDemo() {
   const LINES = [
     { t: "Political democracy cannot last unless there lies at the base of it social democracy…", src: "B.R. Ambedkar · Constituent Assembly, 1949" },
     { t: "We, the people of India, having solemnly resolved…", src: "The Preamble · Constitution of India, 1950" },
-    { t: "Be educated. Be organised. Be agitated…", src: "B.R. Ambedkar" },
+    { t: "My final words of advice to you is educate, agitate and organize…", src: "B.R. Ambedkar · Nagpur, 1942" },
     { t: "Where the mind is without fear and the head is held high…", src: "Tagore · Gitanjali" },
-    { t: "I measure the progress of a community by the degree of progress which women have achieved…", src: "B.R. Ambedkar" },
+    { t: "I measure the progress of a community by the degree of progress which women have achieved…", src: "B.R. Ambedkar · Nagpur, 1942" },
     { t: "Long years ago we made a tryst with destiny…", src: "Nehru · 14 August 1947" },
   ];
   const [li, setLi] = useS2(0);
@@ -89,9 +89,9 @@ function AmbedkarSpotlight({ onType }) {
           <div className="amb-years">1891 – 1956</div>
           <div className="amb-roles">Jurist · Economist<br/>Architect of the Constitution</div>
           <div className="amb-three">
-            <div className="amb-cmd"><span className="amb-cmd-n">01</span><span className="amb-cmd-w">Be Educated</span></div>
-            <div className="amb-cmd"><span className="amb-cmd-n">02</span><span className="amb-cmd-w">Be Organised</span></div>
-            <div className="amb-cmd"><span className="amb-cmd-n">03</span><span className="amb-cmd-w">Be Agitated</span></div>
+            <div className="amb-cmd"><span className="amb-cmd-n">01</span><span className="amb-cmd-w">Educate</span></div>
+            <div className="amb-cmd"><span className="amb-cmd-n">02</span><span className="amb-cmd-w">Agitate</span></div>
+            <div className="amb-cmd"><span className="amb-cmd-n">03</span><span className="amb-cmd-w">Organize</span></div>
           </div>
           <button className="btn btn-civic" onClick={onType}>Type his words <Icon name="arrow" size={13}/></button>
         </div>

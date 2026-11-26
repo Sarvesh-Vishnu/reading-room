@@ -12,6 +12,20 @@ function computeAccuracy(correct, total) {
   return Math.max(0, Math.round((correct / total) * 100));
 }
 
+// Typographic marks a keyboard cannot easily make (curly quotes, en and em dashes,
+// odd spaces) accept their plain form. Same table as writing-room/src/engine/copy.ts.
+const CHAR_EQUIV = {
+  "‘": "'", "’": "'", "‚": "'", "′": "'",
+  "“": '"', "”": '"', "„": '"', "″": '"',
+  "–": "-", "—": "-", "−": "-",
+  " ": " ", " ": " ", " ": " ",
+};
+function charsMatch(expected, typed) {
+  if (expected === typed) return true;
+  if (expected === undefined || typed === undefined) return false;
+  return (CHAR_EQUIV[expected] || expected) === (CHAR_EQUIV[typed] || typed);
+}
+
 function TypingSurface({
   text, onProgress, onComplete, onStart, onRestart,
   timeLimit = 0, paused = false, sound = true, resetKey = 0,
@@ -87,7 +101,7 @@ function TypingSurface({
     setDone(true);
     const ft = typedRef.current;
     let correct = 0;
-    for (let i = 0; i < ft.length; i++) if (ft[i] === text[i]) correct++;
+    for (let i = 0; i < ft.length; i++) if (charsMatch(text[i], ft[i])) correct++;
     const ms = startedRef.current ? (performance.now() - startedRef.current) : 0;
     const ks = keystrokesRef.current || ft.length;
 
@@ -118,7 +132,7 @@ function TypingSurface({
 
     if (clipped.length > typed.length) {
       const idx = clipped.length - 1;
-      const isCorrect = clipped[idx] === text[idx];
+      const isCorrect = charsMatch(text[idx], clipped[idx]);
       const ms = startedRef.current ? performance.now() - startedRef.current : 0;
 
       keystrokesRef.current += 1;
@@ -160,7 +174,7 @@ function TypingSurface({
     setTyped(clipped);
     if (onProgress) {
       let cc = 0;
-      for (let i = 0; i < clipped.length; i++) { if (clipped[i] === text[i]) cc++; }
+      for (let i = 0; i < clipped.length; i++) { if (charsMatch(text[i], clipped[i])) cc++; }
       onProgress({ typed: clipped, correctChars: cc, errors: errorsRef.current, progress: clipped.length / text.length });
     }
     if (clipped.length === text.length) setTimeout(finish, 30);
@@ -207,7 +221,7 @@ function TypingSurface({
   charRefs.current = [];
   const chars = text.split("").map((ch, i) => {
     let cls = "tc-pending";
-    if (i < typed.length) cls = typed[i] === text[i] ? "tc-correct" : "tc-error";
+    if (i < typed.length) cls = charsMatch(text[i], typed[i]) ? "tc-correct" : "tc-error";
     return (
       <span key={i} ref={el => (charRefs.current[i] = el)}
             className={"tc " + cls + (i === typed.length ? " tc-current" : "")}>
@@ -253,4 +267,4 @@ function TypingSurface({
   );
 }
 
-Object.assign(window, { TypingSurface, computeWpm, computeAccuracy });
+Object.assign(window, { TypingSurface, computeWpm, computeAccuracy, charsMatch });
