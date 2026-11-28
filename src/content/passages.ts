@@ -8,6 +8,7 @@
 // misattributed lines and most others had silent cuts or drift. Those were replaced here.
 
 import type { Genre } from "./cards";
+import { NEW_COLLECTIONS } from "./passages-new";
 
 export type PassageKind = "quote" | "summary";
 
@@ -35,7 +36,7 @@ export interface Collection {
   passages: Omit<Passage, "collectionId" | "collection" | "kind" | "genre">[];
 }
 
-export const LIBRARY: Collection[] = [
+const BASE: Collection[] = [
   {
     "id": "ambedkar",
     "name": "Dr. B.R. Ambedkar",
@@ -289,6 +290,17 @@ export const LIBRARY: Collection[] = [
     ]
   }
 ];
+
+/** The library: the original collections with the 28 Nov 2026 additions appended, then the new collections. */
+export const LIBRARY: Collection[] = (() => {
+  const out = BASE.map((c) => ({ ...c, passages: [...c.passages] }));
+  for (const add of NEW_COLLECTIONS) {
+    const have = out.find((c) => c.id === add.id);
+    if (have) have.passages.push(...add.passages);
+    else out.push({ ...add, passages: [...add.passages] });
+  }
+  return out;
+})();
 
 export const ALL_PASSAGES: Passage[] = LIBRARY.flatMap((c) =>
   c.passages.map((p) => ({ ...p, collectionId: c.id, collection: c.name, kind: c.kind, genre: c.genre })),

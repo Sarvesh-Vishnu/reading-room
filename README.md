@@ -2,8 +2,9 @@
 
 Copy a passage worth reading. Answer it in your own words. Bind the page into a book that grows on a shelf.
 
-Each day starts with a short passage: Ambedkar, the Constitution of India, landmark judgments,
-speeches, literature, poetry, or something you bring yourself. You copy it by hand, which slows
+Each day starts with a short passage from a library of 91: Ambedkar, the Constitution of India, landmark
+judgments, laws, speeches, literature, poetry, rights and the city, science and evidence, or something
+you bring yourself. You copy it by hand, which slows
 you down enough to actually read it. Nothing is timed or scored; copying is reading, not a test. Then one prompt card asks for one thinking move (steelman,
 falsify, so what, example, define, connect, ask), and you write.
 

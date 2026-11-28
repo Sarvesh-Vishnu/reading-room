@@ -43,6 +43,11 @@ describe("passages", () => {
     expect(ids.size).toBeGreaterThan(5);
     for (const p of ALL_PASSAGES) expect(p.text.length).toBeGreaterThan(40);
   });
+  it("holds about ninety passages with unique ids, each in its window", () => {
+    expect(ALL_PASSAGES.length).toBeGreaterThanOrEqual(90);
+    expect(new Set(ALL_PASSAGES.map((p) => p.id)).size).toBe(ALL_PASSAGES.length);
+    for (const p of ALL_PASSAGES) expect(p.text.split(/\s+/).length, p.id).toBeLessThanOrEqual(110);
+  });
   it("gives every library passage a source link that can be checked", () => {
     for (const p of ALL_PASSAGES) {
       expect(p.url, p.id).toMatch(/^https:\/\//);
