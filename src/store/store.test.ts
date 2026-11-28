@@ -138,3 +138,26 @@ describe("shelf and counters", () => {
     expect(shouldNudge(b, new Date("2026-11-22T00:00:00Z"))).toBe(false);
   });
 });
+
+describe("forms and the ladder in a book", () => {
+  it("tallies forms written and kept", async () => {
+    const { formTally } = await import("./stats");
+    const t = formTally([
+      page("a", { formId: "fifty", keptForm: true }),
+      page("b", { formId: "fifty", keptForm: false }),
+      page("c"),
+    ]);
+    expect(t.get("fifty")).toEqual({ written: 2, kept: 1 });
+    expect(t.size).toBe(1);
+  });
+  it("keeps older books valid: records without the new fields round-trip and merge", () => {
+    const b = sample(); // no formId, question, thesis anywhere
+    const parsed = parseBackup(exportJson(b));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const withNew = sample();
+    withNew.threads[0] = { ...withNew.threads[0], question: "Who keeps the record?", updatedAt: "2026-12-01T00:00:00.000Z" };
+    const { book } = mergeBooks(parsed.book, withNew);
+    expect(book.threads[0].question).toBe("Who keeps the record?");
+  });
+});

@@ -3,8 +3,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CopySurface } from "../components/CopySurface";
 import { WritingArea } from "../components/WritingArea";
 import { Epigraph, plural } from "../components/bits";
-import { getCard, suitName, SUITS } from "../content/cards";
-import { ALL_PASSAGES, LIBRARY, passageForDay, type Passage } from "../content/passages";
+import { getCard, suitName, SUITS, type Genre } from "../content/cards";
+import { getForm, windowLabel, windowLine } from "../content/forms";
+import { ALL_PASSAGES, getPassage, LIBRARY, passageForDay, type Passage } from "../content/passages";
 import { normaliseForCopy } from "../engine/copy";
 import { go } from "../router";
 import { useBook } from "../store/BookContext";
@@ -17,6 +18,12 @@ const asPassage = (c: CustomPassage): Passage => ({
   id: c.id, title: c.title, source: c.source, text: c.text,
   collectionId: "own", collection: "Your passages", kind: "quote", custom: true,
 });
+
+/** The genre of the passage a draft answers; none for a blank page or your own passage. */
+const genreOf = (e: E | null): Genre | null => (e?.passageId ? getPassage(e.passageId)?.genre ?? null : null);
+
+/** A form that would repeat the card's move is avoided (an Ask card never gets "three questions"). */
+const avoidFor = (cardId: string | null): string[] => (cardId && getCard(cardId)?.suit === "ask" ? ["three-questions"] : []);
 
 const toEpigraph = (p: Passage): E => ({ passageId: p.id, title: p.title, source: p.source, text: p.text, ...(p.url ? { url: p.url } : {}) });
 
@@ -40,11 +47,14 @@ export function Today() {
   }
 
   function startRespond(epigraph: E | null, copiedIt: boolean, withCard: boolean) {
+    const cardId = withCard ? api.draw(genreOf(epigraph)) : null;
     const d: Draft = {
       epigraph,
       copied: copiedIt,
-      cardId: withCard ? api.draw() : null,
+      cardId,
       redrawn: false,
+      formId: api.drawForm(avoidFor(cardId)),
+      formRedrawn: false,
       body: "",
       pastedWords: 0,
       title: "",
@@ -213,8 +223,10 @@ function Respond({ draft }: { draft: Draft }) {
   const [d, setD] = useState<Draft>(draft);
   const [saving, setSaving] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [passageOpen, setPassageOpen] = useState(!draft.body);
   const timer = useRef<number | undefined>(undefined);
   const card = d.cardId ? getCard(d.cardId) : undefined;
+  const form = getForm(d.formId);
   const total = countWords(d.body);
   const typed = growthWords(d.body, d.pastedWords);
 
@@ -230,7 +242,35 @@ function Respond({ draft }: { draft: Draft }) {
   const closed = useRef(false); // set once the page is bound or discarded, so leaving does not save it back
   useEffect(() => () => { if (!closed.current) api.saveDraft(latest.current); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Focus while writing: the header and footer step back as you type, and return on a real
+  // mouse move or Escape. Nothing is hidden from a keyboard user who tabs out of the page.
+  useEffect(() => {
+    const root = document.documentElement;
+    let lastX = -1, lastY = -1;
+    const show = () => root.classList.remove("is-writing");
+    const onMove = (e: MouseEvent) => {
+      if (lastX >= 0 && Math.abs(e.clientX - lastX) + Math.abs(e.clientY - lastY) > 12) show();
+      lastX = e.clientX; lastY = e.clientY;
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") show(); };
+    const onFocusIn = (e: FocusEvent) => { if (!(e.target as HTMLElement)?.closest?.(".writing")) show(); };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("focusin", onFocusIn);
+    return () => {
+      show();
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("focusin", onFocusIn);
+    };
+  }, []);
+
   const set = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
+  const writing = (body: string, pastedWords: number) => {
+    document.documentElement.classList.add("is-writing");
+    if (!d.body && body) setPassageOpen(false); // the passage folds once writing starts; it can be reopened
+    set({ body, pastedWords });
+  };
 
   async function bind() {
     if (!d.body.trim()) return;
@@ -241,62 +281,110 @@ function Respond({ draft }: { draft: Draft }) {
     go({ name: "page", id: page.id });
   }
 
+  const newChapter = d.newThread !== "";
+
   return (
     <main className="wrap today respond">
       <p className="step label">{d.epigraph ? "Step 2 of 2 · Respond" : "A blank page"}</p>
-      {d.epigraph && <Epigraph e={d.epigraph} compact />}
 
-      {card ? (
-        <div className="card">
-          <p className="label">
-            {suitName(card.suit)} · {SUITS.find((s) => s.id === card.suit)?.move}
+      {d.epigraph && (
+        <figure className={"epigraph compact" + (passageOpen ? "" : " folded")}>
+          <blockquote id="passage-text">{d.epigraph.text}</blockquote>
+          <figcaption>
+            <span className="ep-title">{d.epigraph.title}</span>
+            <button
+              className="link"
+              aria-expanded={passageOpen}
+              aria-controls="passage-text"
+              onClick={() => setPassageOpen((o) => !o)}
+            >
+              {passageOpen ? "Fold the passage" : "Show the whole passage"}
+            </button>
+          </figcaption>
+        </figure>
+      )}
+
+      <div className="prompt">
+        {card ? (
+          <>
+            <p className="label">
+              {suitName(card.suit)}
+              {form ? ` · ${form.as}` : ""} <span className="prompt-move">({SUITS.find((s) => s.id === card.suit)?.move})</span>
+            </p>
+            <p className="card-text">{card.text}</p>
+          </>
+        ) : (
+          <p className="label">{form ? `Write ${form.as}` : "Write"}</p>
+        )}
+        {form && (
+          <p className="form-line">
+            <span className="form-name">{form.name}.</span> {form.instruction}{" "}
+            <span className="label">{windowLabel(form)}</span>
           </p>
-          <p className="card-text">{card.text}</p>
-          {!d.redrawn && (
-            <button className="link" onClick={() => set({ cardId: api.draw(), redrawn: true })}>
-              Draw another card (once)
+        )}
+        <p className="quiet-links">
+          {card && !d.redrawn && (
+            <button className="link" onClick={() => set({ cardId: api.draw(genreOf(d.epigraph)), redrawn: true })}>
+              Another card (once)
             </button>
           )}
-        </div>
-      ) : (
-        <div className="card">
-          <button className="link" onClick={() => set({ cardId: api.draw() })}>
-            Draw a card for a prompt
-          </button>
-        </div>
-      )}
+          {!card && (
+            <button className="link" onClick={() => set({ cardId: api.draw(genreOf(d.epigraph)) })}>
+              Draw a card for a prompt
+            </button>
+          )}
+          {!d.formRedrawn && (
+            <button
+              className="link"
+              onClick={() => set({ formId: api.drawForm([...(d.formId ? [d.formId] : []), ...avoidFor(d.cardId)]), formRedrawn: true })}
+            >
+              Another form (once)
+            </button>
+          )}
+        </p>
+      </div>
 
       <WritingArea
         id="respond"
         label="Your response"
         value={d.body}
         pastedWords={d.pastedWords}
-        onChange={(body, pastedWords) => set({ body, pastedWords })}
+        onChange={writing}
         placeholder="Write here."
         autoFocus
-        minRows={10}
+        minRows={form && form.max <= 50 ? 4 : 10}
       />
       <p className="label wordcount" aria-live="polite">
         {plural(total, "word")}
+        {form ? ` · ${windowLine(total, form)}` : ""}
         {total !== typed ? ` · ${typed.toLocaleString()} typed (pasted words do not grow the book)` : ""}
         {" · saved in this browser"}
       </p>
 
       <section className="bind" aria-labelledby="bind-h">
-        <h2 id="bind-h" className="h3">Bind the page</h2>
+        <h2 id="bind-h" className="h3">Read it back, then bind it</h2>
+        <ul className="readback">
+          <li>Is there one point?</li>
+          <li>Does every sentence serve it?</li>
+          <li>Is there a word you would swap for a more exact one?</li>
+        </ul>
+        <label className="field">
+          <span className="label">Your point, in one sentence</span>
+          <input
+            value={d.title}
+            onChange={(e) => set({ title: e.target.value })}
+            placeholder="What this page argues. You can leave it for later."
+          />
+        </label>
         <div className="bind-fields">
-          <label className="field">
-            <span className="label">Title (optional)</span>
-            <input value={d.title} onChange={(e) => set({ title: e.target.value })} placeholder="The first line will do" />
-          </label>
           <label className="field">
             <span className="label">Chapter</span>
             <select
-              value={d.threadId ?? (d.newThread !== "" ? "__new" : "")}
+              value={d.threadId ?? (newChapter ? "__new" : "")}
               onChange={(e) => {
                 const v = e.target.value;
                 if (v === "__new") set({ threadId: null, newThread: " " });
-                else set({ threadId: v || null, newThread: "" });
+                else set({ threadId: v || null, newThread: "", newThreadQuestion: "" });
               }}
             >
               <option value="">No chapter yet (a loose page)</option>
@@ -310,18 +398,28 @@ function Respond({ draft }: { draft: Draft }) {
               <option value="__new">Start a new chapter…</option>
             </select>
           </label>
-          {d.newThread !== "" && (
+          {newChapter && (
             <label className="field">
               <span className="label">New chapter name</span>
               <input
                 value={d.newThread.trimStart()}
                 onChange={(e) => set({ newThread: e.target.value || " " })}
-                placeholder="What this line of thought is about"
+                placeholder="A short name"
                 autoFocus
               />
             </label>
           )}
         </div>
+        {newChapter && (
+          <label className="field">
+            <span className="label">The question this chapter is trying to answer</span>
+            <input
+              value={d.newThreadQuestion ?? ""}
+              onChange={(e) => set({ newThreadQuestion: e.target.value })}
+              placeholder="For example: who keeps the record of what was promised?"
+            />
+          </label>
+        )}
         <p className="actions">
           <button className="btn primary" onClick={bind} disabled={!d.body.trim() || saving}>
             {saving ? "Binding…" : "Bind this page"}

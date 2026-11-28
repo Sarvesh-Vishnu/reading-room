@@ -18,6 +18,23 @@ export function Volume({ id }: { id: string }) {
     <main className="wrap volume">
       <p className="label">Volume · bound {fmtDate(v.boundAt)} · {plural(pages.length, "page")}</p>
       <h1 className="display">{v.title}</h1>
+      {v.thesis && <p className="standfirst">{v.thesis}</p>}
+      {(v.question || v.counter) && (
+        <dl className="frame">
+          {v.question && (
+            <>
+              <dt className="label">The question</dt>
+              <dd>{v.question}</dd>
+            </>
+          )}
+          {v.counter && (
+            <>
+              <dt className="label">The strongest counter-argument</dt>
+              <dd>{v.counter}</dd>
+            </>
+          )}
+        </dl>
+      )}
       <div className="prose synthesis">
         {v.synthesis.split(/\n{2,}/).map((para, k) => (
           <p key={k}>{para}</p>

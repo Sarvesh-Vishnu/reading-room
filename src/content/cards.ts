@@ -87,6 +87,16 @@ export function getCard(id: string): Card | undefined {
   return DECK.find((c) => c.id === id);
 }
 
+/** What kind of text a passage is. Shapes which moves make sense: a poem is not falsified. */
+export type Genre = "argument" | "law" | "story" | "poem";
+
+export const SUITS_FOR: Record<Genre, Suit[]> = {
+  argument: ["steelman", "falsify", "sowhat", "example", "define", "connect", "ask"],
+  law: ["steelman", "sowhat", "example", "define", "connect", "ask"],
+  story: ["sowhat", "example", "define", "connect", "ask"],
+  poem: ["sowhat", "example", "define", "connect", "ask"],
+};
+
 export function suitName(s: Suit): string {
   return SUITS.find((x) => x.id === s)?.name ?? s;
 }
@@ -96,9 +106,16 @@ export function suitName(s: Suit): string {
  * - Never the same suit as any of the last three draws.
  * - Prefer the suit drawn least often in the history.
  * - Within a suit, prefer a card not seen recently.
+ * - With a genre, only the moves that suit it (no falsifying a poem).
  * `history` is the list of card ids drawn so far, oldest first.
  */
-export function drawCard(history: string[], rng: () => number = Math.random, deck: Card[] = DECK): Card {
+export function drawCard(
+  history: string[],
+  rng: () => number = Math.random,
+  deck: Card[] = DECK,
+  genre: Genre | null = null,
+): Card {
+  if (genre) deck = deck.filter((c) => SUITS_FOR[genre].includes(c.suit));
   const recent = history.slice(-3).map((id) => deck.find((c) => c.id === id)?.suit);
   const suits = Array.from(new Set(deck.map((c) => c.suit)));
   const counts = new Map<Suit, number>(suits.map((s) => [s, 0]));

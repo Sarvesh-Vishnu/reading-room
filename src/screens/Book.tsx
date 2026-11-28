@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { fmtDate, plural } from "../components/bits";
 import { SUITS } from "../content/cards";
+import { FORMS } from "../content/forms";
 import { href } from "../router";
 import { firstLine } from "../store/backup";
 import { useBook } from "../store/BookContext";
-import { pageWords, suitTally } from "../store/stats";
+import { formTally, pageWords, suitTally } from "../store/stats";
 
 export function Book() {
   const { book } = useBook();
@@ -13,6 +14,8 @@ export function Book() {
     .filter((p) => filter === "all" || (filter === "loose" ? !p.threadId : p.threadId === filter))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const tally = suitTally(book.pages);
+  const forms = formTally(book.pages);
+  const formed = book.pages.filter((p) => p.formId).length;
   const answered = book.pages.filter((p) => p.cardId).length;
   const thread = (id: string | null) => book.threads.find((t) => t.id === id)?.name;
 
@@ -52,9 +55,9 @@ export function Book() {
           <li key={p.id}>
             <a className="row" href={href({ name: "page", id: p.id })}>
               <span className="label date">{fmtDate(p.createdAt)}</span>
-              <span className="row-title">{p.title || firstLine(p.body)}</span>
+              <span className={"row-title" + (p.title ? "" : " no-point")}>{p.title || firstLine(p.body)}</span>
               <span className="label">
-                {thread(p.threadId) ?? "Loose"} · {plural(pageWords(book, p), "word")}
+                {thread(p.threadId) ?? "Loose"} · {p.title ? plural(pageWords(book, p), "word") : "no point yet"}
               </span>
             </a>
           </li>
@@ -78,6 +81,31 @@ export function Book() {
                     <span style={{ width: `${(n / max) * 100}%` }} />
                   </span>
                   <span className="label num">{n}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {formed >= 3 && (
+        <section className="suits" aria-labelledby="forms-h">
+          <h2 id="forms-h" className="h2">The forms you write in</h2>
+          <p className="note">
+            How many pages were written in each form, and how many stayed inside its word window. Counts only; a page
+            outside the window is still a page.
+          </p>
+          <ul className="suit-bars">
+            {FORMS.map((f) => {
+              const t = forms.get(f.id) ?? { written: 0, kept: 0 };
+              const max = Math.max(1, ...[...forms.values()].map((x) => x.written));
+              return (
+                <li key={f.id}>
+                  <span className="suit-name">{f.name}</span>
+                  <span className="suit-bar" aria-hidden="true">
+                    <span style={{ width: `${(t.written / max) * 100}%` }} />
+                  </span>
+                  <span className="label num">{t.written ? `${t.written} · ${t.kept} kept` : "0"}</span>
                 </li>
               );
             })}

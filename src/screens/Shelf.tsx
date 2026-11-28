@@ -75,7 +75,12 @@ export function Shelf() {
                 {chapters.map((ch) => (
                   <li key={ch.id}>
                     <a href={href({ name: "chapter", id: ch.id })} className="row">
-                      <span className="row-title">{ch.title}</span>
+                      <span className="row-title">
+                        {ch.title}
+                        {ch.kind === "chapter" && ch.thread.question && (
+                          <span className="row-question">{ch.thread.question}</span>
+                        )}
+                      </span>
                       <span className="label">
                         {plural(ch.pages, "page")} ·{" "}
                         {ch.kind === "chapter" && ch.ready

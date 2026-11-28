@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { WritingArea } from "../components/WritingArea";
 import { CardLine, Epigraph, fmtDate, plural } from "../components/bits";
+import { getForm, windowLabel } from "../content/forms";
 import { href } from "../router";
 import { firstLine } from "../store/backup";
 import { useBook } from "../store/BookContext";
@@ -13,6 +14,7 @@ export function PageView({ id }: { id: string }) {
   const [note, setNote] = useState("");
   const [pasted, setPasted] = useState(0);
   const [newChapter, setNewChapter] = useState<string | null>(null);
+  const [point, setPoint] = useState<string | null>(null);
 
   if (!page)
     return (
@@ -53,13 +55,44 @@ export function PageView({ id }: { id: string }) {
         {" · "}
         {plural(page.typedWords, "typed word")}
       </p>
-      <h1 className="h1">{page.title || firstLine(page.body)}</h1>
+      <h1 className={"h1" + (page.title ? "" : " no-point")}>{page.title || firstLine(page.body)}</h1>
+      {point !== null ? (
+        <form
+          className="inline-form point-form"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            await api.updatePage({ ...page, title: point.trim() });
+            setPoint(null);
+          }}
+        >
+          <label className="field">
+            <span className="label">Your point, in one sentence</span>
+            <input value={point} onChange={(e) => setPoint(e.target.value)} autoFocus />
+          </label>
+          <button className="btn" type="submit">Save the point</button>
+          <button className="link" type="button" onClick={() => setPoint(null)}>Cancel</button>
+        </form>
+      ) : (
+        <p className="quiet-links point-links">
+          <button className="link" onClick={() => setPoint(page.title)}>
+            {page.title ? "Reword the point" : "No point yet: add it"}
+          </button>
+        </p>
+      )}
 
       <div className="page-grid">
         <article className="page-body">
           {page.epigraph && <Epigraph e={page.epigraph} compact />}
           {page.copied && <p className="label">Passage copied by hand before writing</p>}
           {page.cardId && <CardLine cardId={page.cardId} />}
+          {(() => {
+            const f = getForm(page.formId);
+            return f ? (
+              <p className="label">
+                Written as {f.name.toLowerCase()} ({windowLabel(f)}){page.keptForm ? ", inside the window" : ", outside the window"}
+              </p>
+            ) : null;
+          })()}
           <div className="prose">
             {page.body.split(/\n{2,}/).map((para, k) => (
               <p key={k}>{para}</p>

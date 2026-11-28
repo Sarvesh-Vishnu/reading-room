@@ -7,6 +7,8 @@
 // Ported from the Typing Room (reading-room/data.jsx), where 3 of 6 Ambedkar passages were mostly
 // misattributed lines and most others had silent cuts or drift. Those were replaced here.
 
+import type { Genre } from "./cards";
+
 export type PassageKind = "quote" | "summary";
 
 export interface Passage {
@@ -17,6 +19,8 @@ export interface Passage {
   collectionId: string;
   collection: string;
   kind: PassageKind;
+  /** Which moves fit (see SUITS_FOR in cards.ts). Absent for your own passages: every move fits. */
+  genre?: Genre;
   /** Where the wording (or, for a summary, the facts) can be checked. Required for library passages. */
   url?: string;
   custom?: boolean;
@@ -27,7 +31,8 @@ export interface Collection {
   name: string;
   blurb: string;
   kind: PassageKind;
-  passages: Omit<Passage, "collectionId" | "collection" | "kind">[];
+  genre: Genre;
+  passages: Omit<Passage, "collectionId" | "collection" | "kind" | "genre">[];
 }
 
 export const LIBRARY: Collection[] = [
@@ -36,6 +41,7 @@ export const LIBRARY: Collection[] = [
     "name": "Dr. B.R. Ambedkar",
     "blurb": "The jurist and economist who chaired the drafting of the Constitution.",
     "kind": "quote",
+    "genre": "argument",
     "passages": [
       {
         "id": "ambedkar-democracy",
@@ -86,6 +92,7 @@ export const LIBRARY: Collection[] = [
     "name": "Constitution of India",
     "blurb": "The Preamble and some of the rights and duties it gives every citizen, word for word from the current official text. Clause letters are left out so it reads as prose; cuts are marked with three dots.",
     "kind": "quote",
+    "genre": "law",
     "passages": [
       {
         "id": "preamble",
@@ -136,6 +143,7 @@ export const LIBRARY: Collection[] = [
     "name": "Landmark judgments",
     "blurb": "Supreme Court cases, summarised in plain words for this room.",
     "kind": "summary",
+    "genre": "law",
     "passages": [
       {
         "id": "kesavananda",
@@ -165,6 +173,7 @@ export const LIBRARY: Collection[] = [
     "name": "Laws of India",
     "blurb": "Acts of Parliament that changed everyday life, summarised in plain words for this room.",
     "kind": "summary",
+    "genre": "law",
     "passages": [
       {
         "id": "rti-2005",
@@ -201,6 +210,7 @@ export const LIBRARY: Collection[] = [
     "name": "Speeches",
     "blurb": "Words spoken at a turning point.",
     "kind": "quote",
+    "genre": "argument",
     "passages": [
       {
         "id": "nehru",
@@ -223,6 +233,7 @@ export const LIBRARY: Collection[] = [
     "name": "Literature",
     "blurb": "Passages from novels now in the public domain.",
     "kind": "quote",
+    "genre": "story",
     "passages": [
       {
         "id": "austen",
@@ -259,6 +270,7 @@ export const LIBRARY: Collection[] = [
     "name": "Poetry",
     "blurb": "Lines worth slowing down for.",
     "kind": "quote",
+    "genre": "poem",
     "passages": [
       {
         "id": "tagore",
@@ -279,7 +291,7 @@ export const LIBRARY: Collection[] = [
 ];
 
 export const ALL_PASSAGES: Passage[] = LIBRARY.flatMap((c) =>
-  c.passages.map((p) => ({ ...p, collectionId: c.id, collection: c.name, kind: c.kind })),
+  c.passages.map((p) => ({ ...p, collectionId: c.id, collection: c.name, kind: c.kind, genre: c.genre })),
 );
 
 export function getPassage(id: string, extra: Passage[] = []): Passage | undefined {

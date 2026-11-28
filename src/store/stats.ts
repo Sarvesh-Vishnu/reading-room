@@ -103,6 +103,19 @@ export function shouldNudge(book: Book, now: Date = new Date()): boolean {
   return now.getTime() - since >= 14 * 86400000;
 }
 
+/** How many pages were written in each form, and how many of those kept it. */
+export function formTally(pages: Page[]): Map<string, { written: number; kept: number }> {
+  const m = new Map<string, { written: number; kept: number }>();
+  for (const p of pages) {
+    if (!p.formId) continue;
+    const t = m.get(p.formId) ?? { written: 0, kept: 0 };
+    t.written++;
+    if (p.keptForm) t.kept++;
+    m.set(p.formId, t);
+  }
+  return m;
+}
+
 /** How many pages answered each suit. */
 export function suitTally(pages: Page[]): Map<string, number> {
   const m = new Map<string, number>();

@@ -51,7 +51,8 @@ function label(item: ShelfItem): string {
   const words = `${item.words.toLocaleString()} typed words`;
   const pages = `${item.pages} ${item.pages === 1 ? "page" : "pages"}`;
   if (item.kind === "volume") return `Volume: ${item.title}. ${pages}, ${words}.`;
-  if (item.kind === "chapter") return `Chapter in progress: ${item.title}. ${pages}, ${words}.`;
+  if (item.kind === "chapter")
+    return `Chapter in progress: ${item.title}.${item.thread.question ? ` Asks: ${item.thread.question}` : ""} ${pages}, ${words}.`;
   return `Loose pages: ${pages}, ${words}.`;
 }
 

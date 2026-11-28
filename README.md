@@ -7,8 +7,15 @@ speeches, literature, poetry, or something you bring yourself. You copy it by ha
 you down enough to actually read it. Nothing is timed or scored; copying is reading, not a test. Then one prompt card asks for one thinking move (steelman,
 falsify, so what, example, define, connect, ask), and you write.
 
-Pages gather into chapters. A chapter with three or more pages can be bound into a volume once you
-write a synthesis of at least 200 words arguing one point from them. That synthesis is the piece you
+Each card pairs a thinking move with a form to write in: one sentence, exactly fifty words, three
+questions, one paragraph with one job, claim-evidence-counter, a letter, a dialogue with the author,
+or an explanation for a twelve-year-old. Forms open up as the book grows (short ones first) and each
+has a word window that is shown, never enforced.
+
+The book is built like an argument. Each page ends with its point in one sentence, which becomes its
+title. Each chapter opens with the question it is trying to answer. A chapter with three or more pages
+can be bound into a volume once you write its thesis, the question it answers and the strongest
+counter-argument, and then a synthesis of at least 200 words arguing one point from them. That synthesis is the piece you
 could publish. You can come back to any old page and add a dated margin note; the page itself stays
 as you wrote it, so you can see how your thinking moved.
 
@@ -37,16 +44,18 @@ Loading a backup merges by id: the more recently edited copy of a record wins, a
   "book": {
     "pages": [{
       "id": "p-…", "createdAt": "ISO", "updatedAt": "ISO",
-      "title": "", "threadId": "t-…" | null,
+      "title": "its point, in one sentence (empty = no point yet)", "threadId": "t-…" | null,
       "epigraph": { "passageId": "preamble" | null, "title": "", "source": "", "text": "" } | null,
       "cardId": "steelman-1" | null,
+      "formId": "fifty" | null,          // optional: the form it was written in
+      "keptForm": true,                  // optional: inside the form's word window when bound
       "body": "your words",
       "typedWords": 212,
       "copied": true
     }],
     "notes":    [{ "id", "pageId", "createdAt", "updatedAt", "body", "typedWords" }],
-    "threads":  [{ "id", "name", "createdAt", "updatedAt" }],
-    "volumes":  [{ "id", "threadId", "title", "synthesis", "typedWords", "pageIds": [], "boundAt", "updatedAt" }],
+    "threads":  [{ "id", "name", "question"?, "createdAt", "updatedAt" }],
+    "volumes":  [{ "id", "threadId", "title", "synthesis", "thesis"?, "question"?, "counter"?, "typedWords", "pageIds": [], "boundAt", "updatedAt" }],
     "passages": [{ "id", "title", "source", "text", "createdAt", "updatedAt" }],
     "meta":     { "id": "meta", "theme", "cardHistory": [], "lastBackupAt", "unitsAtLastBackup", "draft": null }
   }

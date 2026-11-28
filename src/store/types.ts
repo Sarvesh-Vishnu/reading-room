@@ -14,10 +14,14 @@ export interface Page {
   id: string;
   createdAt: string; // ISO
   updatedAt: string;
+  /** The page's point, in one sentence. Empty means "no point yet". */
   title: string;
   threadId: string | null;
   epigraph: Epigraph | null;
   cardId: string | null;
+  /** The form the page was written in (forms.ts), and whether it was inside the word window when bound. */
+  formId?: string | null;
+  keptForm?: boolean;
   body: string;
   /** Words the writer typed (pasted text excluded). This is what grows the book. */
   typedWords: number;
@@ -37,6 +41,8 @@ export interface Note {
 export interface Thread {
   id: string;
   name: string;
+  /** The question this chapter is trying to answer. */
+  question?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -46,6 +52,10 @@ export interface Volume {
   threadId: string;
   title: string;
   synthesis: string;
+  /** Written before the synthesis: the claim, the question it answers, the strongest objection. */
+  thesis?: string;
+  question?: string;
+  counter?: string;
   typedWords: number;
   pageIds: string[];
   boundAt: string;
@@ -66,11 +76,14 @@ export interface Draft {
   copied: boolean;
   cardId: string | null;
   redrawn: boolean;
+  formId?: string | null;
+  formRedrawn?: boolean;
   body: string;
   pastedWords: number;
   title: string;
   threadId: string | null;
   newThread: string;
+  newThreadQuestion?: string;
 }
 
 export interface Meta {
@@ -78,6 +91,7 @@ export interface Meta {
   updatedAt: string;
   theme: "system" | "light" | "dark";
   cardHistory: string[];
+  formHistory?: string[];
   lastBackupAt: string | null;
   /** count of pages + notes at the last backup, to say how much is unprotected */
   unitsAtLastBackup: number;

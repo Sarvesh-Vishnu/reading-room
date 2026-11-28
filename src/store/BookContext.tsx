@@ -1,11 +1,12 @@
 // BookContext.tsx — the book in memory, mirrored to IndexedDB on every change.
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { drawCard } from "../content/cards";
+import { drawCard, type Genre } from "../content/cards";
+import { drawForm, getForm, windowStatus } from "../content/forms";
 import * as db from "./db";
 import { BookCtx } from "./ctx";
 import { mergeBooks, type MergeStats } from "./backup";
 import { emptyBook, type Book, type CustomPassage, type Draft, type Meta, type Note, type Page, type Thread, type Volume } from "./types";
-import { newId } from "./words";
+import { countWords, newId } from "./words";
 
 const now = () => new Date().toISOString();
 
@@ -21,15 +22,23 @@ interface Api {
   persisted: boolean | null;
   setTheme(t: Meta["theme"]): void;
   saveDraft(d: Draft | null): void;
-  draw(): string;
+  draw(genre?: Genre | null): string;
+  drawForm(avoid?: string[]): string;
   bindPage(i: BindPageInput): Promise<Page>;
   updatePage(p: Page): Promise<void>;
   addNote(pageId: string, body: string, typedWords: number): Promise<Note>;
   addPassage(p: Omit<CustomPassage, "id" | "createdAt" | "updatedAt">): Promise<CustomPassage>;
-  createThread(name: string): Promise<Thread>;
-  bindVolume(threadId: string, title: string, synthesis: string, typedWords: number): Promise<Volume>;
+  createThread(name: string, question?: string): Promise<Thread>;
+  updateThread(t: Thread): Promise<void>;
+  bindVolume(threadId: string, title: string, synthesis: string, typedWords: number, frame: VolumeFrame): Promise<Volume>;
   markBackedUp(): void;
   importBook(incoming: Book): Promise<MergeStats>;
+}
+
+export interface VolumeFrame {
+  thesis: string;
+  question: string;
+  counter: string;
 }
 
 const Ctx = BookCtx as React.Context<Api | null>;
@@ -70,8 +79,9 @@ export function BookProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const api = useMemo<Api>(() => {
-    const createThread = async (name: string): Promise<Thread> => {
+    const createThread = async (name: string, question?: string): Promise<Thread> => {
       const t: Thread = { id: newId("t"), name: name.trim(), createdAt: now(), updatedAt: now() };
+      if (question?.trim()) t.question = question.trim();
       await db.put("threads", t);
       const next = { ...ref.current, threads: [...ref.current.threads, t] };
       ref.current = next;
@@ -85,15 +95,29 @@ export function BookProvider({ children }: { children: ReactNode }) {
       persisted,
       setTheme: (theme) => writeMeta({ theme }),
       saveDraft: (draft) => writeMeta({ draft }),
-      draw: () => {
-        const card = drawCard(ref.current.meta.cardHistory);
+      draw: (genre = null) => {
+        const card = drawCard(ref.current.meta.cardHistory, Math.random, undefined, genre);
         writeMeta({ cardHistory: [...ref.current.meta.cardHistory, card.id].slice(-200) });
         return card.id;
+      },
+      drawForm: (avoid = []) => {
+        const history = ref.current.meta.formHistory ?? [];
+        const form = drawForm(history, ref.current.pages.length, Math.random, avoid);
+        writeMeta({ formHistory: [...history, form.id].slice(-200) });
+        return form.id;
+      },
+      async updateThread(t) {
+        const thread = { ...t, updatedAt: now() };
+        await db.put("threads", thread);
+        const next = { ...ref.current, threads: ref.current.threads.map((x) => (x.id === t.id ? thread : x)) };
+        ref.current = next;
+        setBook(next);
       },
       createThread,
       async bindPage({ draft, typedWords }) {
         let threadId = draft.threadId;
-        if (!threadId && draft.newThread.trim()) threadId = (await createThread(draft.newThread)).id;
+        if (!threadId && draft.newThread.trim()) threadId = (await createThread(draft.newThread, draft.newThreadQuestion)).id;
+        const form = getForm(draft.formId);
         const ts = now();
         const page: Page = {
           id: newId("p"),
@@ -103,6 +127,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
           threadId,
           epigraph: draft.epigraph,
           cardId: draft.cardId,
+          ...(form ? { formId: form.id, keptForm: windowStatus(countWords(draft.body), form).state === "in" } : {}),
           body: draft.body.trim(),
           typedWords,
           copied: !!draft.copied,
@@ -141,13 +166,17 @@ export function BookProvider({ children }: { children: ReactNode }) {
         setBook(next);
         return c;
       },
-      async bindVolume(threadId, title, synthesis, typedWords) {
+      async bindVolume(threadId, title, synthesis, typedWords, frame) {
         const ts = now();
         const pageIds = ref.current.pages
           .filter((p) => p.threadId === threadId)
           .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
           .map((p) => p.id);
-        const v: Volume = { id: newId("v"), threadId, title: title.trim(), synthesis: synthesis.trim(), typedWords, pageIds, boundAt: ts, updatedAt: ts };
+        const v: Volume = {
+          id: newId("v"), threadId, title: title.trim(), synthesis: synthesis.trim(),
+          thesis: frame.thesis.trim(), question: frame.question.trim(), counter: frame.counter.trim(),
+          typedWords, pageIds, boundAt: ts, updatedAt: ts,
+        };
         await db.put("volumes", v);
         const next = { ...ref.current, volumes: [...ref.current.volumes, v] };
         ref.current = next;
