@@ -103,3 +103,8 @@ The owner asked for deliberate constraints that bring out creativity. Built from
 
 ### 10.6: The library grows to 91 checked passages (28 Nov 2026)
 64 passages were added in `src/content/passages-new.ts` (54 quotes, 10 summaries) and merged into `LIBRARY` at load. They extend the seven existing collections and add two new ones: "Rights and the city" and "Science and evidence". Every quote was matched word for word against fetched source text, and every summary fact by fact; the verdicts and URLs are in `docs/library-additions.md`. The main session spot-checked three against its own copies of the sources, and all three matched. Left out because they could not be verified: Gandhi's Quit India speech (unreadable OCR; Hind Swaraj used instead) and Shantistar Builders (judgment not fetchable). Tests now require at least 90 passages, unique ids, a source link and a genre on each.
+
+### 10.7: Installable, offline, and passages shared in (28 Nov 2026)
+- The app installs (manifest, book-spine icons) and works offline. The service worker precaches every built file and nothing else (`docs/pwa.md`).
+- The service worker is now our own (`src/sw.ts`) so it can receive Android shares. The share target is a **POST**, answered by the worker on the device, so shared text never enters a URL. It waits in the device-only database (`src/store/device.ts`) and is used once to fill "Bring a passage of your own".
+- Verified with a scoped copy of the build and a test form: the app opened prefilled, no POST reached the server, and the shared text was used once. Not yet tried on a real Android phone.

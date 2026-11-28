@@ -2,6 +2,7 @@
 // (the File System Access API: Chrome and Edge on desktop). The file handle is kept in its own
 // small database on this device, never in the book or its backups. Nothing leaves the computer.
 import { exportJson } from "./backup";
+import { deviceDelete, deviceGet, deviceSet } from "./device";
 import type { Book } from "./types";
 
 type Handle = FileSystemFileHandle & {
@@ -11,30 +12,13 @@ type Handle = FileSystemFileHandle & {
 };
 type Picker = (o: object) => Promise<Handle>;
 
-const DB = "writing-room-device";
 const LAST = "writing-room-backup-file-written";
 
 export function backupFileSupported(): boolean {
   return typeof window !== "undefined" && "showSaveFilePicker" in window;
 }
 
-function open(): Promise<IDBDatabase> {
-  return new Promise((res, rej) => {
-    const r = indexedDB.open(DB, 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("kv");
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-  });
-}
-async function kv<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest): Promise<T> {
-  const db = await open();
-  return new Promise((res, rej) => {
-    const q = f(db.transaction("kv", mode).objectStore("kv"));
-    q.onsuccess = () => res(q.result as T);
-    q.onerror = () => rej(q.error);
-  });
-}
-const getHandle = () => kv<Handle | undefined>("readonly", (s) => s.get("handle"));
+const getHandle = () => deviceGet<Handle>("handle");
 
 export async function backupFileName(): Promise<string | null> {
   try {
@@ -59,13 +43,13 @@ export async function chooseBackupFile(book: Book): Promise<string> {
     suggestedName: "writing-room-book.json",
     types: [{ description: "Writing Room backup", accept: { "application/json": [".json"] } }],
   });
-  await kv("readwrite", (s) => s.put(handle, "handle"));
+  await deviceSet("handle", handle);
   await write(handle, book);
   return handle.name;
 }
 
 export async function forgetBackupFile(): Promise<void> {
-  await kv("readwrite", (s) => s.delete("handle"));
+  await deviceDelete("handle");
   try { localStorage.removeItem(LAST); } catch { /* ignore */ }
 }
 

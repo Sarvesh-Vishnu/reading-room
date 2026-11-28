@@ -32,6 +32,10 @@ const csp = (): Plugin => ({
 const pwa = () =>
   VitePWA({
     registerType: "autoUpdate",
+    // our own worker (src/sw.ts): the same precache, plus a handler for passages shared in
+    strategies: "injectManifest",
+    srcDir: "src",
+    filename: "sw.ts",
     // an external registerSW.js, not an inline script, so script-src 'self' still holds
     injectRegister: "script-defer",
     includeAssets: ["apple-touch-icon.png"],
@@ -46,19 +50,23 @@ const pwa = () =>
       display: "standalone",
       background_color: "#efe9dd", // paper
       theme_color: "#efe9dd",
+      // Android: share selected text from any app into "Bring a passage of your own". A POST, so the
+      // text goes to the service worker on this device, never into a URL or to the web server.
+      share_target: {
+        action: "./share",
+        method: "POST",
+        enctype: "multipart/form-data",
+        params: { title: "title", text: "text", url: "url" },
+      },
       icons: [
         { src: "pwa-192x192.png", sizes: "192x192", type: "image/png", purpose: "any" },
         { src: "pwa-512x512.png", sizes: "512x512", type: "image/png", purpose: "any" },
         { src: "maskable-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
       ],
     },
-    workbox: {
+    injectManifest: {
       // icons, manifest and includeAssets are added by the plugin itself
       globPatterns: ["**/*.{js,css,html,woff2}"],
-      navigateFallback: "index.html",
-      cleanupOutdatedCaches: true,
-      clientsClaim: true, // control the first visit too, not only the next one
-      runtimeCaching: [],
     },
   });
 

@@ -162,3 +162,15 @@ def main(out):
 if __name__ == "__main__":
     main(sys.argv[1])
 ```
+
+## Sharing a passage in from another app (Android)
+
+Since 28 Nov 2026 the service worker is our own (`src/sw.ts`, built with `strategies: "injectManifest"`). It does the same precaching and offline navigation as before, plus one thing: it receives passages shared from other apps.
+
+- The manifest declares a `share_target` with `method: "POST"`. On Android, once the app is installed, "The Writing Room" appears in the share sheet. Select text in any app, choose Share, then the Writing Room.
+- The browser POSTs the shared title, text and URL to `./share`. The service worker answers that request itself. It stores the passage in the device-only database (`src/store/device.ts`, the same one that holds the backup file handle) and redirects to `./#/today`.
+- The Today screen takes the waiting passage once and opens "Bring a passage of your own" with it filled in. A trailing web address and wrapping quote marks are removed from the text, and the source is suggested from the page title and site.
+- **Why POST:** with GET, the shared text would sit in the page address, where it could reach the web server (if the worker were not running) and the browser history. With POST, the text only ever goes to the worker on this device.
+- iPhone and iPad do not support share targets. There, paste into "Bring a passage of your own".
+
+To check it without an Android phone: serve a copy of the build under a sub-path (for example `/app/`), with a plain HTML form outside that path that POSTs `title`, `text` and `url` as multipart to `/app/share`. Load `/app/` once so the worker installs, then submit the form. The app should open on the own-passage form, filled in, and the server log should show no POST.

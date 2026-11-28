@@ -6,6 +6,7 @@ import { Epigraph, plural } from "../components/bits";
 import { getCard, suitName, SUITS, type Genre } from "../content/cards";
 import { getForm, windowLabel, windowLine } from "../content/forms";
 import { firstLine } from "../store/backup";
+import { takeShared, type SharedPassage } from "../store/device";
 import { ALL_PASSAGES, getPassage, LIBRARY, passageForDay, type Passage } from "../content/passages";
 import { normaliseForCopy } from "../engine/copy";
 import { go } from "../router";
@@ -38,6 +39,19 @@ export function Today() {
   const [passage, setPassage] = useState<Passage>(() => passageForDay(dayKey(), used));
   const [seen, setSeen] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
+  const [shared, setShared] = useState<SharedPassage | null>(null);
+
+  // A passage shared in from another app (Android) waits on this device; use it once.
+  useEffect(() => {
+    if (draft) return;
+    takeShared().then((s) => {
+      if (s) {
+        setShared(s);
+        setStep("own");
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function another() {
     const skip = new Set([...used, ...seen, passage.id]);
@@ -71,8 +85,10 @@ export function Today() {
   if (step === "own")
     return (
       <OwnPassage
-        onCancel={() => setStep("choose")}
+        initial={shared}
+        onCancel={() => { setShared(null); setStep("choose"); }}
         onSaved={(p) => {
+          setShared(null);
           setPassage(asPassage(p));
           setStep("choose");
         }}
@@ -171,18 +187,33 @@ function LibraryGroup({ name, blurb, list, pick, current }: { name: string; blur
   );
 }
 
-function OwnPassage({ onCancel, onSaved }: { onCancel(): void; onSaved(p: CustomPassage): void }) {
+/** Shared text often ends with the page's address; keep the words, and offer the address as the source. */
+export function fromShared(s: SharedPassage | null): { text: string; title: string; source: string } {
+  if (!s) return { text: "", title: "", source: "" };
+  let text = s.text.trim();
+  const urlInText = text.match(/\s*(https?:\/\/\S+)\s*$/);
+  const url = s.url || urlInText?.[1] || "";
+  if (urlInText) text = text.slice(0, urlInText.index).trim();
+  let host = "";
+  try { host = url ? new URL(url).hostname.replace(/^www\./, "") : ""; } catch { /* not a URL */ }
+  return { text: text.replace(/^["\u201C]|["\u201D]$/g, ""), title: "", source: [s.title, host].filter(Boolean).join(", ") };
+}
+
+function OwnPassage({ onCancel, onSaved, initial = null }: { onCancel(): void; onSaved(p: CustomPassage): void; initial?: SharedPassage | null }) {
   const { addPassage } = useBook();
-  const [text, setText] = useState("");
-  const [title, setTitle] = useState("");
-  const [source, setSource] = useState("");
+  const start = fromShared(initial);
+  const [text, setText] = useState(start.text);
+  const [title, setTitle] = useState(start.title);
+  const [source, setSource] = useState(start.source);
   const words = countWords(text);
   return (
     <main className="wrap today">
       <p className="step label">Bring your own passage</p>
       <h1 className="h1">A line from something you are reading</h1>
       <p className="lead">
-        Paste or type the passage. Keep it short, a paragraph or two. It is saved with your book and can be used again.
+        {initial
+          ? "Shared from another app. Trim it to the lines you want to answer, and say who wrote it. It is saved with your book and can be used again."
+          : "Paste or type the passage. Keep it short, a paragraph or two. It is saved with your book and can be used again."}
       </p>
       <form
         className="form"

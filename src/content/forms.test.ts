@@ -67,3 +67,14 @@ describe("moves fit the passage", () => {
     expect(ALL_PASSAGES.find((p) => p.id === "frost")!.genre).toBe("poem");
   });
 });
+
+describe("a passage shared in from another app", () => {
+  it("keeps the words, strips a trailing address and quotes, and offers the source", async () => {
+    const { fromShared } = await import("../screens/Today");
+    const r = fromShared({ text: "“The unexamined life is not worth living.” https://www.example.org/apology", title: "Apology", url: "", at: "" });
+    expect(r.text).toBe("The unexamined life is not worth living.");
+    expect(r.source).toBe("Apology, example.org");
+    expect(fromShared(null)).toEqual({ text: "", title: "", source: "" });
+    expect(fromShared({ text: "Just words", title: "", url: "https://x.test/a", at: "" }).source).toBe("x.test");
+  });
+});
