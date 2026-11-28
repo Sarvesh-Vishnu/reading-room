@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
 
 // The built site makes no network requests of its own: everything is same-origin,
 // and connect-src 'none' means no script can send a book anywhere.
@@ -24,10 +25,47 @@ const csp = (): Plugin => ({
     html.replace(`<meta charset="UTF-8" />`, `<meta charset="UTF-8" />\n<meta http-equiv="Content-Security-Policy" content="${CSP}" />`),
 });
 
+// Installable and offline: a service worker precaches every built file (JS, CSS, fonts, icons),
+// so after the first visit the app opens with no network at all. Precache only: no runtime
+// caching, no other origins. The worker and manifest load same-origin, which default-src 'self'
+// already allows (worker-src and manifest-src fall back to it). See docs/pwa.md.
+const pwa = () =>
+  VitePWA({
+    registerType: "autoUpdate",
+    // an external registerSW.js, not an inline script, so script-src 'self' still holds
+    injectRegister: "script-defer",
+    includeAssets: ["apple-touch-icon.png"],
+    manifest: {
+      id: "./",
+      name: "The Writing Room",
+      short_name: "Writing Room",
+      description: "Copy a passage worth reading, answer it in your own words, and watch your book grow. Everything stays in your browser.",
+      lang: "en",
+      start_url: "./",
+      scope: "./",
+      display: "standalone",
+      background_color: "#efe9dd", // paper
+      theme_color: "#efe9dd",
+      icons: [
+        { src: "pwa-192x192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: "pwa-512x512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+        { src: "maskable-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      ],
+    },
+    workbox: {
+      // icons, manifest and includeAssets are added by the plugin itself
+      globPatterns: ["**/*.{js,css,html,woff2}"],
+      navigateFallback: "index.html",
+      cleanupOutdatedCaches: true,
+      clientsClaim: true, // control the first visit too, not only the next one
+      runtimeCaching: [],
+    },
+  });
+
 // base "./" so the build works at any path: GitHub Pages, a fork, or a folder on disk.
 export default defineConfig({
   base: "./",
-  plugins: [react(), csp()],
+  plugins: [react(), csp(), pwa()],
   // no data: URLs, so the CSP can stay font-src 'self'
   build: { assetsInlineLimit: 0 },
   test: { environment: "jsdom", include: ["src/**/*.test.ts"] },
