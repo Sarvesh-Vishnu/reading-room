@@ -2,7 +2,7 @@
 // JSON is the full-fidelity backup (re-importable). Markdown is for reading and for
 // taking your writing into other tools. Both are pure functions over a Book.
 import { getCard, suitName } from "../content/cards";
-import { emptyMeta, STORES, type Book, type Meta, type Page } from "./types";
+import { emptyMeta, STORES, type Book, type Meta, type Page, type Volume } from "./types";
 
 export const SCHEMA = 1;
 export const APP = "the-writing-room";
@@ -138,6 +138,9 @@ function pageMd(book: Book, p: Page, chapter: string | null): string {
     ...(card ? [`card: ${yaml(`${suitName(card.suit)}: ${card.text}`)}`] : []),
     ...(p.epigraph ? [`passage: ${yaml(`${p.epigraph.title}, ${p.epigraph.source}`)}`] : []),
     `words: ${p.typedWords}`,
+    ...(p.links?.length
+      ? [`links: [${p.links.map((id) => book.pages.find((x) => x.id === id)).filter((x): x is Page => !!x).map((x) => yaml(x.title || firstLine(x.body))).join(", ")}]`]
+      : []),
     "---",
     "",
   ];
@@ -195,4 +198,77 @@ export function exportMarkdown(book: Book, now: Date = new Date()): string {
 
 export function backupFilename(ext: "json" | "md", now: Date = new Date()): string {
   return `book-${now.toISOString().slice(0, 10)}.${ext}`;
+}
+
+// ── A volume as an essay draft ──────────────────────────────────────────
+// The synthesis is the body and the thesis the standfirst. The passages the pages answered are
+// quoted with their sources, and a closing Notes section lists the dated pages and their points.
+// The counter-argument is not exported as text: it is shown beside the export as a check.
+
+function volumePages(volume: Volume, book: Book): Page[] {
+  return volume.pageIds.map((id) => book.pages.find((p) => p.id === id)).filter((p): p is Page => !!p);
+}
+
+function quotedPassages(pages: Page[]) {
+  const seen = new Set<string>();
+  const out: NonNullable<Page["epigraph"]>[] = [];
+  for (const p of pages) {
+    if (!p.epigraph) continue;
+    const k = p.epigraph.passageId ?? p.epigraph.text;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(p.epigraph);
+  }
+  return out;
+}
+
+export function exportEssay(volume: Volume, book: Book): string {
+  const pages = volumePages(volume, book);
+  const lines = [`# ${volume.title}`, ""];
+  if (volume.thesis) lines.push(`*${volume.thesis}*`, "");
+  lines.push(volume.synthesis.trim(), "");
+  const quotes = quotedPassages(pages);
+  if (quotes.length) {
+    lines.push("## Passages", "");
+    for (const e of quotes) {
+      lines.push(...e.text.split("\n").map((l) => `> ${l}`), ">", `> ${e.url ? `[${e.source}](${e.url})` : e.source}`, "");
+    }
+  }
+  if (pages.length) {
+    lines.push("## Notes", "", "This essay grew from these pages:", "");
+    for (const p of pages) lines.push(`- ${p.createdAt.slice(0, 10)}: ${p.title || firstLine(p.body)}`);
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** The same draft as simple HTML, for pasting into Substack or a blog editor with formatting. */
+export function essayHtml(volume: Volume, book: Book): string {
+  const pages = volumePages(volume, book);
+  const paras = (t: string) => t.trim().split(/\n{2,}/).map((x) => `<p>${esc(x).replace(/\n/g, "<br>")}</p>`).join("");
+  let h = `<h1>${esc(volume.title)}</h1>`;
+  if (volume.thesis) h += `<p><em>${esc(volume.thesis)}</em></p>`;
+  h += paras(volume.synthesis);
+  const quotes = quotedPassages(pages);
+  if (quotes.length) {
+    h += "<h2>Passages</h2>";
+    for (const e of quotes) {
+      const src = e.url ? `<a href="${esc(e.url)}">${esc(e.source)}</a>` : esc(e.source);
+      h += `<blockquote><p>${esc(e.text)}</p><p>${src}</p></blockquote>`;
+    }
+  }
+  if (pages.length) {
+    h += "<h2>Notes</h2><p>This essay grew from these pages:</p><ul>";
+    for (const p of pages) h += `<li>${p.createdAt.slice(0, 10)}: ${esc(p.title || firstLine(p.body))}</li>`;
+    h += "</ul>";
+  }
+  return h;
+}
+
+export function essayFilename(volume: Volume): string {
+  const slug = volume.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "essay";
+  return `${slug}.md`;
 }

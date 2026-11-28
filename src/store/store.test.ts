@@ -161,3 +161,56 @@ describe("forms and the ladder in a book", () => {
     expect(book.threads[0].question).toBe("Who keeps the record?");
   });
 });
+
+describe("phase 2 and 3 logic", () => {
+  it("offers an old page back at a week, a month and a season, once", async () => {
+    const { returningPage } = await import("./stats");
+    const b = sample(); // p1 written 2026-11-20, p2 2026-11-21, a note on p1 on 2026-11-25
+    expect(returningPage(b, new Date("2026-11-24T00:00:00Z"))).toBeNull(); // too young
+    const r = returningPage(b, new Date("2026-11-28T12:00:00Z"));
+    // p1 was noted after it turned 7 days old? its note is 2026-11-25, before day 7 (11-27), so p1 qualifies
+    expect(r?.days).toBe(7);
+    expect(r?.page.id).toBe("p1");
+    b.notes.push({ id: "n2", pageId: "p1", createdAt: "2026-11-28T00:00:00.000Z", updatedAt: "2026-11-28T00:00:00.000Z", body: "now", typedWords: 1 });
+    expect(returningPage(b, new Date("2026-11-28T12:00:00Z"))?.page.id).toBe("p2");
+    b.meta.setAside = ["p2:7"];
+    expect(returningPage(b, new Date("2026-11-28T12:00:00Z"))).toBeNull();
+    expect(returningPage(b, new Date("2026-12-21T12:00:00Z"))?.days).toBe(30);
+  });
+  it("shares counts without any of the writing", async () => {
+    const { shareableCounts } = await import("./stats");
+    const b = sample();
+    b.pages[0] = { ...b.pages[0], body: "A very private sentence about my family.", title: "Secret point" };
+    const s = shareableCounts(b, new Date("2026-11-28T00:00:00Z"));
+    expect(s).toContain("pages: 2");
+    expect(s).toContain("days written: 3");
+    expect(s).not.toMatch(/private|family|Secret|We, the people|fraternity/i);
+  });
+  it("carries links through backup and merge, and lists links in markdown", async () => {
+    const b = sample();
+    b.pages[0] = { ...b.pages[0], links: ["p1"], title: "Second thought" };
+    const parsed = parseBackup(exportJson(b));
+    expect(parsed.ok && parsed.book.pages.find((p) => p.id === "p2")?.links).toEqual(["p1"]);
+    const { linkedFrom } = await import("./stats");
+    expect(linkedFrom(b, "p1").map((p) => p.id)).toEqual(["p2"]);
+    expect(exportMarkdown(b)).toContain('links: ["One two three."]');
+  });
+  it("exports a volume as an essay draft with sources and notes, and no counter", async () => {
+    const { exportEssay, essayHtml } = await import("./backup");
+    const b = sample();
+    const v = { id: "v1", threadId: "t1", title: "On fraternity", synthesis: "Body one.\n\nBody two.", thesis: "Fraternity is built.", question: "How?", counter: "It is given.", typedWords: 4, pageIds: ["p1", "p2"], boundAt: "2026-11-26T00:00:00.000Z", updatedAt: "2026-11-26T00:00:00.000Z" };
+    b.pages[1] = { ...b.pages[1], epigraph: { ...b.pages[1].epigraph!, url: "https://example.org/c" } };
+    const md = exportEssay(v, b);
+    expect(md.startsWith("# On fraternity\n\n*Fraternity is built.*")).toBe(true);
+    expect(md).toContain("> We, the people");
+    expect(md).toContain("[Constitution of India, 1950](https://example.org/c)");
+    expect(md).toContain("## Notes");
+    expect(md).not.toContain("It is given.");
+    expect(md.match(/> We, the people/g)).toHaveLength(1); // the same passage is quoted once
+    expect(exportEssay(v, b)).toBe(md); // stable
+    const html = essayHtml(v, b);
+    expect(html).toContain("<h1>On fraternity</h1>");
+    expect(html).toContain("<p>Body one.</p><p>Body two.</p>");
+    expect(html).not.toContain("It is given.");
+  });
+});

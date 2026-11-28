@@ -5,6 +5,7 @@ import { getForm, windowLabel } from "../content/forms";
 import { href } from "../router";
 import { firstLine } from "../store/backup";
 import { useBook } from "../store/BookContext";
+import { linkedFrom } from "../store/stats";
 import { growthWords } from "../store/words";
 
 export function PageView({ id }: { id: string }) {
@@ -92,6 +93,37 @@ export function PageView({ id }: { id: string }) {
                 Written as {f.name.toLowerCase()} ({windowLabel(f)}){page.keptForm ? ", inside the window" : ", outside the window"}
               </p>
             ) : null;
+          })()}
+          {(() => {
+            const to = (page.links ?? []).map((lid) => book.pages.find((p) => p.id === lid)).filter((p) => !!p);
+            const from = linkedFrom(book, page.id);
+            if (!to.length && !from.length) return null;
+            return (
+              <div className="links">
+                {to.length > 0 && (
+                  <p className="label">
+                    Answers{" "}
+                    {to.map((p, k) => (
+                      <span key={p!.id}>
+                        {k > 0 && " · "}
+                        <a href={href({ name: "page", id: p!.id })}>{p!.title || firstLine(p!.body)}</a>
+                      </span>
+                    ))}
+                  </p>
+                )}
+                {from.length > 0 && (
+                  <p className="label">
+                    Answered by{" "}
+                    {from.map((p, k) => (
+                      <span key={p.id}>
+                        {k > 0 && " · "}
+                        <a href={href({ name: "page", id: p.id })}>{p.title || firstLine(p.body)}</a>
+                      </span>
+                    ))}
+                  </p>
+                )}
+              </div>
+            );
           })()}
           <div className="prose">
             {page.body.split(/\n{2,}/).map((para, k) => (

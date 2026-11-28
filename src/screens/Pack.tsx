@@ -1,9 +1,10 @@
 // Pack.tsx — backup, restore, and where the words live.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { download, fmtDate, plural } from "../components/bits";
 import { backupFilename, exportJson, exportMarkdown, mergeBooks, parseBackup, type MergeStats } from "../store/backup";
 import { useBook } from "../store/BookContext";
-import { unprotected } from "../store/stats";
+import { shareableCounts, unprotected } from "../store/stats";
+import { backupFileName, backupFileSupported, chooseBackupFile, forgetBackupFile, keepBackupFile, lastWritten } from "../store/backupFile";
 import type { Book } from "../store/types";
 
 export function Pack() {
@@ -14,6 +15,17 @@ export function Pack() {
   const [message, setMessage] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const empty = book.pages.length + book.notes.length + book.passages.length === 0;
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [fileState, setFileState] = useState<string | null>(null);
+  const [counts, setCounts] = useState<string | null>(null);
+  useEffect(() => {
+    if (!backupFileSupported()) return;
+    backupFileName().then(setFileName);
+    keepBackupFile(book).then((r) => {
+      if (r === "needs-permission") setFileState("The browser needs your permission again to update the file.");
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function onFile(f: File | undefined) {
     setErr(null);
@@ -129,6 +141,106 @@ export function Pack() {
               </button>
             </p>
           </div>
+        )}
+      </section>
+
+      <section aria-labelledby="mv-h">
+        <h2 id="mv-h" className="h2">Move your book to another device</h2>
+        <p className="note">
+          Each browser keeps its own book. To move it, or to write on a phone and a laptop: download the backup
+          here, open the Writing Room on the other device, and load the file under "Load a backup". Loading merges,
+          so you can carry the book back and forth without losing pages written on either side.
+        </p>
+      </section>
+
+      {backupFileSupported() && (
+        <section aria-labelledby="bf-h">
+          <h2 id="bf-h" className="h2">Keep a backup file updated</h2>
+          {fileName ? (
+            <>
+              <p className="note">
+                Writing the book to <strong>{fileName}</strong> on this computer after every page, note and volume
+                {lastWritten() ? `, last on ${fmtDate(lastWritten()!)}` : ""}. Put the file in a folder your own cloud
+                drive backs up, and the book is safe even if this browser clears its storage.
+              </p>
+              {fileState && <p className="error">{fileState}</p>}
+              <p className="actions">
+                {fileState && (
+                  <button
+                    className="btn"
+                    onClick={async () => {
+                      const r = await keepBackupFile(book, true);
+                      setFileState(r === "written" ? null : "Permission was not given, so the file was not updated.");
+                    }}
+                  >
+                    Allow updating the file
+                  </button>
+                )}
+                <button
+                  className="link"
+                  onClick={async () => {
+                    await forgetBackupFile();
+                    setFileName(null);
+                  }}
+                >
+                  Stop updating the file
+                </button>
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="note">
+                This browser can keep a backup file on your computer up to date after every page. Choose where it
+                lives; a folder your own cloud drive backs up is a good place.
+              </p>
+              <button
+                className="btn"
+                disabled={empty}
+                onClick={async () => {
+                  try {
+                    setFileName(await chooseBackupFile(book));
+                    api.markBackedUp();
+                  } catch {
+                    /* the writer closed the picker */
+                  }
+                }}
+              >
+                Choose a backup file
+              </button>
+            </>
+          )}
+        </section>
+      )}
+
+      <section aria-labelledby="sc-h">
+        <h2 id="sc-h" className="h2">Share your counts</h2>
+        <p className="note">
+          If you are trying the Writing Room for someone, this makes a short summary of counts you can send them:
+          days written, pages, words, forms and moves. It contains none of your writing. Read it before you copy it.
+        </p>
+        {counts === null ? (
+          <button className="btn" disabled={empty} onClick={() => setCounts(shareableCounts(book))}>
+            Show my counts
+          </button>
+        ) : (
+          <>
+            <pre className="counts-box">{counts}</pre>
+            <p className="actions">
+              <button
+                className="btn"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(counts);
+                    setMessage("Counts copied. Paste them wherever you were asked to send them.");
+                  } catch {
+                    setMessage("This browser would not allow copying. Select the text above and copy it.");
+                  }
+                }}
+              >
+                Copy the counts
+              </button>
+            </p>
+          </>
         )}
       </section>
 

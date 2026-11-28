@@ -288,3 +288,23 @@ html.is-writing .top:focus-within { opacity: 1; pointer-events: auto; }
 @media (min-width: 861px) { .points-aside { position: sticky; top: 16px; } }
 .points-aside ol { padding-left: 1.2em; margin: 8px 0; }
 .points-aside li { margin: 6px 0; }
+
+/* ── Phase 2–3: links, returning page, export, pack ─────────── */
+.link-picker { border: 0; padding: 0; margin: 10px 0 4px; max-width: var(--measure); }
+.link-picker legend { padding: 0; margin-bottom: 4px; }
+.link-option { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; font-size: 16px; cursor: pointer; min-height: 24px; }
+.link-option input { min-height: 0; accent-color: var(--accent); }
+.links { margin: 0 0 14px; display: grid; gap: 4px; }
+.returning { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin: 28px 0; max-width: var(--measure); }
+.returning h2 { margin: 0; font-weight: 400; }
+.returning-title { font-size: var(--size-lead); margin: 6px 0 4px; }
+.returning-title a { text-decoration: none; }
+.returning-title a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.export { max-width: var(--measure); }
+.publish-check { border-left: 1px solid var(--line); padding-left: 16px; margin-top: 18px; }
+.publish-check ul { margin: 6px 0 0; padding-left: 1.1em; color: var(--ink-soft); font-size: 16px; }
+.publish-check li { margin: 4px 0; }
+.counts-box {
+  font-family: var(--font-mono); font-size: 13px; line-height: 1.7; white-space: pre-wrap;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; max-width: var(--measure);
+}

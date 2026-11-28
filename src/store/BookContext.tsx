@@ -4,6 +4,7 @@ import { drawCard, type Genre } from "../content/cards";
 import { drawForm, getForm, windowStatus } from "../content/forms";
 import * as db from "./db";
 import { BookCtx } from "./ctx";
+import { keepBackupFile } from "./backupFile";
 import { mergeBooks, type MergeStats } from "./backup";
 import { emptyBook, type Book, type CustomPassage, type Draft, type Meta, type Note, type Page, type Thread, type Volume } from "./types";
 import { countWords, newId } from "./words";
@@ -22,6 +23,7 @@ interface Api {
   persisted: boolean | null;
   setTheme(t: Meta["theme"]): void;
   saveDraft(d: Draft | null): void;
+  setAside(key: string): void;
   draw(genre?: Genre | null): string;
   drawForm(avoid?: string[]): string;
   bindPage(i: BindPageInput): Promise<Page>;
@@ -68,6 +70,9 @@ export function BookProvider({ children }: { children: ReactNode }) {
       });
   }, []);
 
+  const keepFile = (b: Book) => {
+    keepBackupFile(b).catch(() => { /* the file is a convenience; the book is already saved */ });
+  };
   const fail = (e: unknown) => setError("Could not save to this browser: " + String((e as Error)?.message ?? e));
 
   const writeMeta = useCallback((patch: Partial<Meta>) => {
@@ -95,6 +100,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
       persisted,
       setTheme: (theme) => writeMeta({ theme }),
       saveDraft: (draft) => writeMeta({ draft }),
+      setAside: (key) => writeMeta({ setAside: [...(ref.current.meta.setAside ?? []), key].slice(-500) }),
       draw: (genre = null) => {
         const card = drawCard(ref.current.meta.cardHistory, Math.random, undefined, genre);
         writeMeta({ cardHistory: [...ref.current.meta.cardHistory, card.id].slice(-200) });
@@ -128,6 +134,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
           epigraph: draft.epigraph,
           cardId: draft.cardId,
           ...(form ? { formId: form.id, keptForm: windowStatus(countWords(draft.body), form).state === "in" } : {}),
+          ...(draft.links?.length ? { links: draft.links } : {}),
           body: draft.body.trim(),
           typedWords,
           copied: !!draft.copied,
@@ -138,6 +145,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
         ref.current = next;
         setBook(next);
         writeMeta({ draft: null });
+        keepFile(ref.current);
         if (first || persisted === null) db.requestPersistence().then(setPersisted);
         return page;
       },
@@ -155,6 +163,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
         const next = { ...ref.current, notes: [...ref.current.notes, n] };
         ref.current = next;
         setBook(next);
+        keepFile(next);
         return n;
       },
       async addPassage(p) {
@@ -181,6 +190,7 @@ export function BookProvider({ children }: { children: ReactNode }) {
         const next = { ...ref.current, volumes: [...ref.current.volumes, v] };
         ref.current = next;
         setBook(next);
+        keepFile(next);
         return v;
       },
       markBackedUp: () =>

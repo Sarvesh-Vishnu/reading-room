@@ -2,10 +2,12 @@ import { ShelfFigure } from "../components/ShelfFigure";
 import { plural } from "../components/bits";
 import { href } from "../router";
 import { useBook } from "../store/BookContext";
-import { CHAPTER_MIN_PAGES, counters, shelf, shouldNudge, unprotected } from "../store/stats";
+import { firstLine } from "../store/backup";
+import { CHAPTER_MIN_PAGES, counters, returningPage, shelf, shouldNudge, unprotected } from "../store/stats";
 
 export function Shelf() {
-  const { book } = useBook();
+  const { book, setAside } = useBook();
+  const back = returningPage(book);
   const items = shelf(book);
   const c = counters(book);
   const draft = book.meta.draft;
@@ -58,6 +60,19 @@ export function Shelf() {
           </>
         )}
       </section>
+
+      {back && (
+        <section className="returning" aria-labelledby="ret-h">
+          <h2 id="ret-h" className="label">From your shelf, {back.label}</h2>
+          <p className="returning-title">
+            <a href={href({ name: "page", id: back.page.id })}>{back.page.title || firstLine(back.page.body)}</a>
+          </p>
+          <p className="quiet-links">
+            <a className="link" href={href({ name: "page", id: back.page.id })}>What do you think now?</a>
+            <button className="link" onClick={() => setAside(back.key)}>Not this one</button>
+          </p>
+        </section>
+      )}
 
       {shouldNudge(book) && (
         <p className="nudge">

@@ -103,6 +103,76 @@ export function shouldNudge(book: Book, now: Date = new Date()): boolean {
   return now.getTime() - since >= 14 * 86400000;
 }
 
+// ── An old page waiting on the shelf ─────────────────────────────────────
+// About a week, a month and a season after a page is written, it is offered back once:
+// "what do you think now?". Only if no margin note has been added since it reached that age,
+// and only if the writer has not set that invitation aside. Never a notification.
+export const RETURN_AGES = [
+  { days: 7, until: 14, label: "a week ago" },
+  { days: 30, until: 45, label: "a month ago" },
+  { days: 90, until: 120, label: "a season ago" },
+] as const;
+
+export interface Returning {
+  page: Page;
+  days: number;
+  label: string;
+  key: string;
+}
+
+export function returningPage(book: Book, now: Date = new Date()): Returning | null {
+  const aside = new Set(book.meta.setAside ?? []);
+  const day = 86400000;
+  const found: Returning[] = [];
+  for (const p of book.pages) {
+    const age = (now.getTime() - new Date(p.createdAt).getTime()) / day;
+    for (const a of RETURN_AGES) {
+      if (age < a.days || age >= a.until) continue;
+      const key = `${p.id}:${a.days}`;
+      if (aside.has(key)) continue;
+      const since = new Date(p.createdAt).getTime() + a.days * day;
+      const noted = book.notes.some((n) => n.pageId === p.id && new Date(n.createdAt).getTime() >= since);
+      if (!noted) found.push({ page: p, days: a.days, label: a.label, key });
+    }
+  }
+  // the oldest invitation first: a season-old page before a week-old one
+  found.sort((x, y) => y.days - x.days || x.page.createdAt.localeCompare(y.page.createdAt));
+  return found[0] ?? null;
+}
+
+// ── Counts a tester can choose to share ─────────────────────────────────
+/** A plain-text summary of counts only. It never contains a word of the writing. */
+export function shareableCounts(book: Book, now: Date = new Date()): string {
+  const c = counters(book);
+  const copied = book.pages.filter((p) => p.copied).length;
+  const withPassage = book.pages.filter((p) => p.epigraph).length;
+  const pointed = book.pages.filter((p) => p.title.trim()).length;
+  const formed = book.pages.filter((p) => p.formId);
+  const kept = formed.filter((p) => p.keptForm).length;
+  const linked = book.pages.filter((p) => p.links?.length).length;
+  const suits = [...suitTally(book.pages)].map(([s, n]) => `${s} ${n}`).join(", ") || "none";
+  const forms = [...formTally(book.pages)].map(([f, t]) => `${f} ${t.written}`).join(", ") || "none";
+  const first = book.pages.length ? book.pages.map((p) => p.createdAt).sort()[0].slice(0, 10) : "none";
+  return [
+    `Writing Room counts, ${now.toISOString().slice(0, 10)}`,
+    `first page: ${first}`,
+    `days written: ${c.days}`,
+    `pages: ${c.pages} (with a point: ${pointed}; linked to an earlier page: ${linked})`,
+    `typed words: ${c.words}`,
+    `margin notes: ${c.notes}`,
+    `volumes: ${c.volumes}`,
+    `passages copied by hand: ${copied} of ${withPassage} pages with a passage`,
+    `forms kept: ${kept} of ${formed.length}`,
+    `moves answered: ${suits}`,
+    `forms written: ${forms}`,
+  ].join("\n");
+}
+
+/** Pages that link to this one. */
+export function linkedFrom(book: Book, pageId: string): Page[] {
+  return book.pages.filter((p) => p.links?.includes(pageId));
+}
+
 /** How many pages were written in each form, and how many of those kept it. */
 export function formTally(pages: Page[]): Map<string, { written: number; kept: number }> {
   const m = new Map<string, { written: number; kept: number }>();

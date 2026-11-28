@@ -21,6 +21,13 @@ as you wrote it, so you can see how your thinking moved.
 
 Only typed words grow the book. Pasted text is fine to use, but it does not count.
 
+A Connect card lets a page link to the earlier pages it answers, and each page shows what it answers
+and what answers it. About a week, a month and a season after you write a page, the shelf offers it
+back once: "what do you think now?". There are no reminders or notifications.
+
+A bound volume can be taken out as an essay draft: a Markdown file, or rich text on the clipboard for
+Substack or a blog. Your own production checklist sits beside the export.
+
 ## Your data
 
 There is no server. Your book lives in your browser's IndexedDB and nowhere else. The built site's
@@ -49,6 +56,7 @@ Loading a backup merges by id: the more recently edited copy of a record wins, a
       "cardId": "steelman-1" | null,
       "formId": "fifty" | null,          // optional: the form it was written in
       "keptForm": true,                  // optional: inside the form's word window when bound
+      "links": ["p-…"],                  // optional: earlier pages this one answers
       "body": "your words",
       "typedWords": 212,
       "copied": true
@@ -57,7 +65,7 @@ Loading a backup merges by id: the more recently edited copy of a record wins, a
     "threads":  [{ "id", "name", "question"?, "createdAt", "updatedAt" }],
     "volumes":  [{ "id", "threadId", "title", "synthesis", "thesis"?, "question"?, "counter"?, "typedWords", "pageIds": [], "boundAt", "updatedAt" }],
     "passages": [{ "id", "title", "source", "text", "createdAt", "updatedAt" }],
-    "meta":     { "id": "meta", "theme", "cardHistory": [], "lastBackupAt", "unitsAtLastBackup", "draft": null }
+    "meta":     { "id": "meta", "theme", "cardHistory": [], "formHistory": [], "setAside": [], "lastBackupAt", "unitsAtLastBackup", "draft": null }
   }
 }
 ```

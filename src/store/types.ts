@@ -22,6 +22,8 @@ export interface Page {
   /** The form the page was written in (forms.ts), and whether it was inside the word window when bound. */
   formId?: string | null;
   keptForm?: boolean;
+  /** Earlier pages this one answers, agrees with or argues against (ids). */
+  links?: string[];
   body: string;
   /** Words the writer typed (pasted text excluded). This is what grows the book. */
   typedWords: number;
@@ -78,6 +80,7 @@ export interface Draft {
   redrawn: boolean;
   formId?: string | null;
   formRedrawn?: boolean;
+  links?: string[];
   body: string;
   pastedWords: number;
   title: string;
@@ -92,6 +95,8 @@ export interface Meta {
   theme: "system" | "light" | "dark";
   cardHistory: string[];
   formHistory?: string[];
+  /** "pageId:days" pairs the writer set aside on the shelf, so the same invitation does not return. */
+  setAside?: string[];
   lastBackupAt: string | null;
   /** count of pages + notes at the last backup, to say how much is unprotected */
   unitsAtLastBackup: number;

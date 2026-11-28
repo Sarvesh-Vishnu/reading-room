@@ -5,6 +5,7 @@ import { WritingArea } from "../components/WritingArea";
 import { Epigraph, plural } from "../components/bits";
 import { getCard, suitName, SUITS, type Genre } from "../content/cards";
 import { getForm, windowLabel, windowLine } from "../content/forms";
+import { firstLine } from "../store/backup";
 import { ALL_PASSAGES, getPassage, LIBRARY, passageForDay, type Passage } from "../content/passages";
 import { normaliseForCopy } from "../engine/copy";
 import { go } from "../router";
@@ -321,6 +322,26 @@ function Respond({ draft }: { draft: Draft }) {
             <span className="form-name">{form.name}.</span> {form.instruction}{" "}
             <span className="label">{windowLabel(form)}</span>
           </p>
+        )}
+        {card?.suit === "connect" && book.pages.length > 0 && (
+          <fieldset className="link-picker">
+            <legend className="label">Link it to an earlier page (optional)</legend>
+            {[...book.pages]
+              .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+              .slice(0, 8)
+              .map((p) => (
+                <label key={p.id} className="link-option">
+                  <input
+                    type="checkbox"
+                    checked={!!d.links?.includes(p.id)}
+                    onChange={(e) =>
+                      set({ links: e.target.checked ? [...(d.links ?? []), p.id] : (d.links ?? []).filter((x) => x !== p.id) })
+                    }
+                  />
+                  <span>{p.title || firstLine(p.body)}</span>
+                </label>
+              ))}
+          </fieldset>
         )}
         <p className="quiet-links">
           {card && !d.redrawn && (
