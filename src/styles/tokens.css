@@ -1,0 +1,81 @@
+/* tokens.css — The Writing Room.
+   Colours carried over from the Typing Room (paper / study), the typing site this app replaced.
+   Dropped on purpose: grain, vignette, shadows, large radii (see design.md §7). */
+
+:root {
+  --font-read: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+
+  --bg: #efe9dd;
+  --bg-2: #e7dfcf;
+  --panel: #f7f2e8;
+  --ink: #2a2620;
+  --ink-soft: #5e574a;
+  --ink-faint: #7d735f;
+  --line: #d3c7af;
+  --line-soft: #e0d6c3;
+  --accent: #0c7a52;
+  --accent-ink: #0a6544;
+  --pending: #a0937a;
+  --error: #b03222;
+  --error-bg: #f0d3c4;
+  --spine: #3a342b;
+  --spine-2: #5b5244;
+  --spine-3: #7a6f5c;
+
+  --size-label: 12px;
+  --size-small: 14px;
+  --size-body: 18px;
+  --size-lead: 21px;
+  --size-h2: 28px;
+  --size-h1: clamp(34px, 6vw, 52px);
+  --size-copy: clamp(21px, 2.6vw, 27px);
+
+  --gutter: 16px;
+  --measure: 64ch;
+  --radius: 2px;
+}
+
+@media (min-width: 720px) {
+  :root { --gutter: 40px; }
+}
+
+/* Study (dark): follows the system unless the reader picked paper. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #18160f;
+    --bg-2: #131109;
+    --panel: #211e15;
+    --ink: #efe7d5;
+    --ink-soft: #c2b8a0;
+    --ink-faint: #958a70;
+    --line: #3e392a;
+    --line-soft: #2c2919;
+    --accent: #2fc488;
+    --accent-ink: #4fd49c;
+    --pending: #777059;
+    --error: #ef8e78;
+    --error-bg: #4a2a22;
+    --spine: #d9cfb8;
+    --spine-2: #ab9f86;
+    --spine-3: #7f7560;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #18160f;
+  --bg-2: #131109;
+  --panel: #211e15;
+  --ink: #efe7d5;
+  --ink-soft: #c2b8a0;
+  --ink-faint: #958a70;
+  --line: #3e392a;
+  --line-soft: #2c2919;
+  --accent: #2fc488;
+  --accent-ink: #4fd49c;
+  --pending: #777059;
+  --error: #ef8e78;
+  --error-bg: #4a2a22;
+  --spine: #d9cfb8;
+  --spine-2: #ab9f86;
+  --spine-3: #7f7560;
+}
