@@ -81,8 +81,8 @@ export function windowStatus(words: number, form: Form): { state: WindowState; d
 export function windowLine(words: number, form: Form): string {
   const s = windowStatus(words, form);
   if (s.state === "in") return "in the window";
-  if (s.state === "under") return `${s.delta.toLocaleString()} ${s.delta === 1 ? "word" : "words"} to go`;
-  return `${s.delta.toLocaleString()} over`;
+  if (s.state === "under") return `${s.delta} ${s.delta === 1 ? "word" : "words"} to go`;
+  return `${s.delta} over`;
 }
 
 export function windowLabel(form: Form): string {
